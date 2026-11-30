@@ -2,6 +2,7 @@
 # excluir por engano as figuras do artigo em artigo_access/resultados/.
 /resultados/
 /resultados_cpu/
+/resultados_gpu2/
 
 # CSVs originais da base: sao baixados por preparar_dados.py quando preciso
 csv_original/

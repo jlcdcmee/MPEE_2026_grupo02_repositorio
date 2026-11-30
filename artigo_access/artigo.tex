@@ -589,7 +589,7 @@ cruzada com o mesmo código e as mesmas sementes, em uma máquina sem unidade de
 processamento gráfico. Das noventa medições, dezoito mudaram, e todas pertencem
 a modelos implementados em Keras: as dez dobras da arquitetura de referência,
 cinco da CNN 1D compacta e três da CNN 1D média. Nenhuma medição dos
-classificadores do 	exttt{scikit-learn} se alterou. A diferença entre a CNN 1D
+classificadores do \texttt{scikit-learn} se alterou. A diferença entre a CNN 1D
 média e o SVM passou a $+0,27$ ponto, com intervalo de $-0,05$ a $+0,60$, que
 já contém o zero. A causa provável é a ordem das reduções em ponto flutuante,
 que difere entre os dois tipos de processador. Registramos o fato por dois
@@ -597,6 +597,17 @@ motivos: ele retira qualquer sustentação à leitura de que a CNN 1D média sej
 superior ao SVM nesta tarefa, e fornece uma medida independente da
 sensibilidade das redes a detalhes de execução, em contraste com os
 classificadores clássicos, que se mostraram reprodutíveis dígito a dígito.
+
+Uma terceira execução, de novo em unidade de processamento gráfico, porém em
+outra máquina e com versão posterior do TensorFlow, reproduziu o mesmo quadro.
+A diferença entre a CNN 1D média e o SVM ficou em $+0,38$ ponto, com intervalo
+de $-0,17$ a $+0,93$, que também contém o zero. Nas três execuções, as
+medições dos classificadores do \texttt{scikit-learn} coincidiram dígito a
+dígito, enquanto as das redes se deslocaram. A maior variação ocorreu na CNN
+1D média da tarefa de três classes, cuja acurácia média entre dobras foi de
+96,4\%, 94,1\% e 87,0\% nas três execuções, com a pior dobra passando de
+93,3\% a 80,7\%. Os valores reportados neste artigo correspondem, em todas as
+tabelas, à execução arquivada com este trabalho.
 
 O ponto que interessa à pergunta deste trabalho é o que essa vantagem custa. A
 CNN 1D média ocupa 579,6~KB contra 74,2~KB do SVM e leva 15,93~ms por janela
@@ -658,26 +669,24 @@ com 4096 amostras.
 coluna é uma CNN 1D reduzida, mantida fixa em todos os pontos, e não
 corresponde à CNN 1D compacta da Tabela~\ref{tab:pareto}.}
 \label{tab:varredura}
-% PENDENTE: acrescentar a coluna do SVM (RBF) quando a secao 11 do notebook
-% for executada novamente. O notebook ja calcula e grava essa coluna em
-% sensibilidade_janela.csv; falta transcrever os valores para esta tabela.
-\begin{tabular}{rrrcc}
+\begin{tabular}{rrrccc}
 \hline
 \makecell{\textbf{Janela}\\\textbf{(amostras)}} & \textbf{Impactos} &
 \makecell{\textbf{Janelas de}\\\textbf{treino}} &
-\textbf{Random Forest} & \makecell{\textbf{CNN 1D}\\\textbf{reduzida}} \\
+\textbf{Random Forest} & \textbf{SVM (RBF)} &
+\makecell{\textbf{CNN 1D}\\\textbf{reduzida}} \\
 \hline
-80    & 0,6  & 12.363 & 92,1\%  & 89,7\%  \\
-128   & 0,9  & 7.722  & 94,8\%  & 92,0\%  \\
-256   & 1,9  & 3.855  & 97,1\%  & \textbf{95,9\%} \\
-512   & 3,7  & 1.923  & 97,1\%  & 90,7\%  \\
-1000  & 7,3  & 981    & \textbf{100,0\%} & 90,2\% \\
-1024  & 7,4  & 957    & 99,0\%  & 86,3\%  \\
-2048  & 14,9 & 474    & 95,8\%  & 79,2\%  \\
-2560  & 18,6 & 375    & 94,4\%  & 66,7\%  \\
-4096  & 29,8 & 231    & 100,0\%$^{*}$ & 50,0\%$^{*}$ \\
+80    & 0,6  & 12.363 & 92,1\%  & 92,8\%  & 89,7\%  \\
+128   & 0,9  & 7.722  & 94,8\%  & 96,4\%  & 92,0\%  \\
+256   & 1,9  & 3.855  & 97,1\%  & 97,6\%  & \textbf{95,9\%} \\
+512   & 3,7  & 1.923  & 97,1\%  & 100,0\% & 90,7\%  \\
+1000  & 7,3  & 981    & \textbf{100,0\%} & 100,0\% & 90,2\% \\
+1024  & 7,4  & 957    & 99,0\%  & 100,0\% & 86,3\%  \\
+2048  & 14,9 & 474    & 95,8\%  & 100,0\% & 79,2\%  \\
+2560  & 18,6 & 375    & 94,4\%  & 100,0\% & 66,7\%  \\
+4096  & 29,8 & 231    & 100,0\%$^{*}$ & 100,0\%$^{*}$ & 50,0\%$^{*}$ \\
 \hline
-\multicolumn{5}{l}{\footnotesize $^{*}$ apenas cerca de 24 janelas de teste;
+\multicolumn{6}{l}{\footnotesize $^{*}$ apenas cerca de 24 janelas de teste;
 valores sem significado estatístico.}
 \end{tabular}
 \end{table}
@@ -698,6 +707,18 @@ avaliadas para esse classificador. Em contrapartida, os tamanhos de 512 e
 melhor desempenho da curva. Essa proximidade de tamanhos é compatível com
 bons resultados, mas não permite explicar isoladamente as acurácias relatadas
 nesses trabalhos.
+
+O SVM não é superado em nenhum dos nove tamanhos, mas deixa de distinguir
+entre eles a partir de 512 amostras, quando passa a acertar a totalidade do
+conjunto de teste. Esse resultado confirma a razão apresentada no início
+desta seção para não depender de um único classificador: o modelo de menor
+custo entre os de maior acurácia cobre o ponto mais favorável da fronteira,
+porém, uma vez saturado, deixa de oferecer resolução para comparar
+comprimentos de janela. A sustentação empírica da escolha de
+1024 amostras apoia-se, portanto, no Random Forest, cuja acurácia ainda varia
+ao longo de toda a faixa. Nos três tamanhos mais curtos, em que o SVM não
+está saturado, sua acurácia acompanha a do Random Forest e cresce no mesmo
+sentido, de 92,8\% com 80 amostras a 97,6\% com 256.
 
 Ao observar essa distribuição, nota-se que duas das quatro escolhas da
 literatura correspondem a janelas com aproximadamente 4 a 7 impactos do
@@ -738,6 +759,8 @@ demonstrar, isoladamente, uma relação causal.
 \figse{resultados/sensibilidade_janela.png}{\linewidth}{envie este arquivo para o projeto}
 \caption{Acurácia em função do tamanho da janela, com o eixo superior
 indicando o número de impactos de pista externa contidos em cada janela. As
+curvas mostram o Random Forest e a CNN 1D reduzida; o SVM, saturado a partir
+de 512 amostras, consta da Tabela~\ref{tab:varredura}. As
 janelas adotadas na literatura estão assinaladas; a de \cite{mu2025}, de 1000
 pontos, é visualmente indistinguível da nossa nesta escala. A faixa cinzenta
 marca a região em que o conjunto de teste tem cerca de 24 janelas.}
@@ -776,18 +799,18 @@ informativo para distinguir os modelos entre si.
 \caption{Teste de generalização para carga não vista: treino em duas cargas,
 teste na terceira. Duas classes, acaso em 50\%.}
 \label{tab:cargafora}
-% PENDENTE: acrescentar a coluna do SVM (RBF), conforme carga_nao_vista.csv.
-\begin{tabular}{lrcc}
+\begin{tabular}{lrccc}
 \hline
 \makecell{\textbf{Carga de}\\\textbf{teste}} &
 \makecell{\textbf{Janelas de}\\\textbf{teste}} &
-\textbf{Random Forest} & \makecell{\textbf{CNN 1D}\\\textbf{compacta}} \\
+\textbf{Random Forest} & \textbf{SVM (RBF)} &
+\makecell{\textbf{CNN 1D}\\\textbf{compacta}} \\
 \hline
-100 W & 1.570 & 84,6\% & 79,0\% \\
-200 W & 1.592 & 88,4\% & 86,8\% \\
-300 W & 1.414 & 83,7\% & 81,8\% \\
+100 W & 1.570 & 84,6\% & 81,2\% & 79,0\% \\
+200 W & 1.592 & 88,4\% & 92,7\% & 86,8\% \\
+300 W & 1.414 & 83,7\% & 84,6\% & 81,8\% \\
 \hline
-Média & & \textbf{85,6\%} & 82,2\% \\
+Média & & 85,6\% & \textbf{86,1\%} & 82,5\% \\
 \hline
 \end{tabular}
 \end{table}
@@ -806,6 +829,15 @@ gravações. A segunda é que o Random Forest supera a CNN 1D compacta em todas
 as cargas avaliadas, repetindo o comportamento observado nos experimentos
 anteriores: a maior complexidade do modelo convolucional não se traduz em
 maior acurácia nesse experimento.
+
+O SVM alcança a maior acurácia média do experimento, 86,1\%, meio ponto
+percentual acima do Random Forest, e também supera a CNN 1D compacta nas três
+cargas. A vantagem sobre o Random Forest não é uniforme: o SVM fica 4,2 e 0,9
+pontos percentuais acima em 200 e 300 W, e 3,4 pontos abaixo em 100 W. Com
+apenas três condições de carga, uma diferença de médias dessa ordem não
+distingue os dois modelos. A leitura que os dados sustentam é a de que ambos
+os classificadores baseados em atributos transferem entre cargas de maneira
+semelhante, e melhor que a CNN 1D compacta.
 
 Entre os experimentos apresentados, este é também o cenário em que a acurácia
 ainda permite distinguir o desempenho dos modelos de maneira mais informativa.
