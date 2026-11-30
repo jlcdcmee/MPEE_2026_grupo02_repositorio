@@ -11,8 +11,11 @@
 >    privado: *Settings → Collaborators → Add people*.
 > 3. **Commit do segundo integrante.** A especificação pede o histórico de
 >    commits como evidência de participação dos dois.
+> 4. **`DECLARACAO_USO_IA.md`.** Exigida pela seção 8 da especificação. Está
+>    sendo redigida à mão pelos autores e por isso ainda não foi versionada.
+>    Acrescentar antes da entrega.
 >
-> Remover este bloco quando os três itens estiverem resolvidos.
+> Remover este bloco quando os quatro itens estiverem resolvidos.
 
 Projeto prático da disciplina Aprendizado Profundo (MPEE_2026).
 Autores: Jeniffer Leal Cavalcante de Castro e Wagner dos Santos Farah Junior.
