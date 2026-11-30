@@ -1,7 +1,21 @@
 # MPEE_2026 — Diagnóstico de falha de rolamento com restrição de recursos
 
+> ### ⚠ Pendências de entrega
+>
+> 1. **Renomear este repositório.** A especificação exige o nome
+>    `MPEE_2026_grupoNN_repositorio`, com o número do grupo no lugar de `NN`.
+>    O nome atual é provisório. Em *Settings → General → Repository name*, ou
+>    pelo terminal:
+>    `gh repo rename MPEE_2026_grupoNN_repositorio`
+> 2. **Convidar o professor** como colaborador, já que o repositório é
+>    privado: *Settings → Collaborators → Add people*.
+> 3. **Commit do segundo integrante.** A especificação pede o histórico de
+>    commits como evidência de participação dos dois.
+>
+> Remover este bloco quando os três itens estiverem resolvidos.
+
 Projeto prático da disciplina Aprendizado Profundo (MPEE_2026).
-Autores: Jeniffer Leal Cavalcante de Castro e Wagner Farah.
+Autores: Jeniffer Leal Cavalcante de Castro e Wagner dos Santos Farah Junior.
 
 ## O que é
 
