@@ -87,10 +87,16 @@ leakage between training, validation, and testing sets. Experimental results
 demonstrate that classical classifiers trained on 42 time- and
 frequency-domain features significantly outperformed the deep reference
 architecture: models such as Support Vector Machines (RBF kernel) and
-Multilayer Perceptrons (MLP) achieved 100.0\% test accuracy with minimal
+Multilayer Perceptrons (MLP) reached 98.1 $\pm$ 2.5\% and 97.3 $\pm$ 3.3\%
+accuracy over five contiguous-block cross-validation folds, with minimal
 storage footprints (74.2 KB and 88.1 KB) and inference latencies below 0.7 ms
-per window. In contrast, the baseline CWT-DCNN-LSTM deep model reached an
-accuracy of 76.5\%, requiring 4.9 MB of storage and 34.54 ms of latency.
+per window. In contrast, the baseline CWT-DCNN-LSTM deep model reached
+70.2 $\pm$ 2.1\%, requiring 4.9 MB of storage and 34.54 ms of latency. On the
+harder thirteen-class task, however, the most accurate model is a plain 1D CNN
+rather than a classical one, exceeding the best classical classifier by 0.41
+percentage points at 7.8 times the storage and 33 times the latency. Accuracy
+therefore saturates on this dataset and ceases to separate the leading models,
+leaving computational cost as the discriminating criterion.
 Replication of the baseline study identified architectural inconsistencies in
 the original publication and high training instability, yielding a 48.7
 percentage point drop in average accuracy compared to published figures.
@@ -298,6 +304,7 @@ duração inferior ao intervalo entre dois impactos consecutivos da pista
 externa.
 
 \subsection{Divisão sem vazamento}
+\label{sec:divisao}
 
 Janelas extraídas de posições próximas em uma mesma gravação tendem a
 apresentar sinais muito semelhantes. Quando a divisão entre treino e teste é
@@ -429,24 +436,26 @@ aos resultados.
 % cabe em uma coluna so do formato do IEEE Access.
 \begin{table*}[!t]
 \centering
-\caption{Desempenho e custo computacional no Protocolo B, conjunto de teste
-de 102 janelas.}
+\caption{Desempenho e custo computacional no Protocolo B, tarefa de três
+classes. A acurácia e o F1 macro são a média de cinco dobras de validação
+cruzada em blocos contíguos, seguidas do desvio padrão entre dobras. As
+colunas de custo não dependem da dobra, pois a arquitetura é fixa.}
 \label{tab:pareto}
 \begin{tabular}{lccccc}
 \hline
-\textbf{Modelo} & \textbf{Acurácia (\%)} & \textbf{F1 macro} &
+\textbf{Modelo} & \textbf{Acurácia (\%)} & \textbf{F1 macro (\%)} &
 \textbf{Tamanho (KB)} & \textbf{Parâmetros} & \textbf{Latência (ms)} \\
 \hline
-SVM (RBF)        & 100,0 & 1,000 & 74,2    & ---     & \textbf{0,48} \\
-MLP              & 100,0 & 1,000 & 88,1    & 4.832   & 0,64 \\
-$k$-NN           & 100,0 & 1,000 & 166,6   & ---     & 0,98 \\
-Random Forest    & 99,0  & 0,990 & 624,2   & 6.892   & 33,08 \\
-CNN 1D média     & 98,0  & 0,980 & 579,6   & 44.675  & 15,93 \\
-CNN 1D compacta  & 97,1  & 0,971 & 94,3    & 3.107   & 14,57 \\
-Árvore           & 87,3  & 0,870 & \textbf{1,9} & --- & 0,16 \\
-CWT-DCNN-LSTM    & 76,5  & 0,751 & 4.907,1 & 411.435 & 34,54 \\
+$k$-NN           & 98,8 $\pm$ 2,3 & 98,8 $\pm$ 2,3 & 166,6   & ---     & 0,98 \\
+Random Forest    & 98,2 $\pm$ 2,5 & 98,2 $\pm$ 2,5 & 624,2   & 6.892   & 33,08 \\
+SVM (RBF)        & 98,1 $\pm$ 2,5 & 98,1 $\pm$ 2,6 & 74,2    & ---     & \textbf{0,48} \\
+MLP              & 97,3 $\pm$ 3,3 & 97,3 $\pm$ 3,3 & 88,1    & 4.832   & 0,64 \\
+CNN 1D compacta  & 97,0 $\pm$ 1,3 & 97,0 $\pm$ 1,3 & 94,3    & 3.107   & 14,57 \\
+CNN 1D média     & 96,4 $\pm$ 2,2 & 96,4 $\pm$ 2,2 & 579,6   & 44.675  & 15,93 \\
+Árvore           & 87,4 $\pm$ 1,2 & 87,4 $\pm$ 1,2 & \textbf{1,9} & --- & 0,16 \\
+CWT-DCNN-LSTM    & 70,2 $\pm$ 2,1 & 66,1 $\pm$ 3,8 & 4.907,1 & 411.435 & 34,54 \\
 \hline
-Classe majoritária & 33,3 & 0,167 & 0,5    & ---     & 0,03 \\
+Classe majoritária & 33,3 $\pm$ 0,0 & 16,7 $\pm$ 0,0 & 0,5 & --- & 0,03 \\
 \hline
 \end{tabular}
 \end{table*}
@@ -458,22 +467,30 @@ de piso, e também o maior custo de armazenamento e a maior latência de
 inferência. Em comparação com o SVM de núcleo RBF, treinado sobre os 42
 atributos, a arquitetura de referência ocupa \textbf{66 vezes mais espaço} em
 disco e leva \textbf{72 vezes mais tempo} para classificar cada janela,
-embora sua acurácia seja 23,5 pontos percentuais inferior. Essa diferença de
+embora sua acurácia seja 27,9 pontos percentuais inferior. Essa diferença de
 custo é ainda conservadora, pois o tempo informado para a referência não
 inclui a transformada wavelet realizada antes da inferência.
 
-Três classificadores clássicos acertaram todas as 102 janelas do conjunto de
-teste. Esse empate exige cautela na leitura: com 102 amostras, um acerto de
-102 em 102 corresponde a um limite inferior de aproximadamente 96\% em
-intervalo de confiança de 95\% pelo método de Wilson. SVM, MLP e $k$-NN são,
-portanto, \textbf{estatisticamente indistinguíveis entre si} neste conjunto, e
-a ordenação entre eles não deve ser interpretada como diferença de desempenho.
-O que o conjunto permite afirmar é a separação em relação à arquitetura de
-referência, de 23,5 pontos percentuais, que excede com folga a margem do
-intervalo.
+Os seis modelos de melhor desempenho ficam entre 96,4\% e 98,8\%. A amplitude
+dessa faixa, de 2,4 pontos percentuais, é da mesma ordem do desvio padrão
+entre dobras de cada um deles, que vai de 1,3 a 3,3 pontos. Como as dobras
+são as mesmas para todos os modelos, comparamos cada par pela diferença
+observada dobra a dobra, construindo um intervalo de confiança de 95\% para
+essa diferença com quatro graus de liberdade. Nenhum dos pares formados entre
+esses seis modelos produz um intervalo que exclua o zero: o maior deles, entre
+o $k$-NN e a CNN 1D média, é de $+2,4$ pontos com intervalo de $-1,2$ a $+6,0$.
+Na tarefa de três classes esses modelos são, portanto,
+\textbf{indistinguíveis entre si}, e a ordenação da tabela não deve ser lida
+como diferença de desempenho.
 
-Entre os três, o SVM apresentou o menor custo, com 74~KB de armazenamento e
-latência de 0,48~ms. Cada janela corresponde a 102~ms de sinal, de modo que a
+A separação em relação à arquitetura de referência, por outro lado, é inequívoca.
+O SVM a supera em $+27,9$ pontos, com intervalo de $+25,7$ a $+30,0$, e mesmo a
+CNN 1D compacta, o mais barato dos modelos profundos, a supera em $+26,8$
+pontos. Essas diferenças são cerca de dez vezes maiores que a dispersão
+observada entre dobras.
+
+Dentro desse grupo indistinguível, o SVM apresentou o menor custo, com 74~KB
+de armazenamento e latência de 0,48~ms. Cada janela corresponde a 102~ms de sinal, de modo que a
 inferência do modelo consome uma fração pequena desse intervalo. Essa
 comparação, porém, \textbf{não caracteriza viabilidade em tempo real}: a medida
 exclui a extração dos 42 atributos, que envolve uma transformada de Fourier
@@ -484,9 +501,10 @@ mas o orçamento temporal absoluto só poderá ser afirmado após medição no
 dispositivo alvo.
 
 Mesmo a árvore de decisão com profundidade 3, que ocupa apenas 1,9~KB,
-alcançou 87,3\% de acurácia. Isso representa uma vantagem de 10,8 pontos
+alcançou 87,4\% de acurácia. Isso representa uma vantagem de 17,2 pontos
 percentuais sobre a arquitetura de referência, apesar de ser aproximadamente
-2.600 vezes menor.
+2.600 vezes menor. A vantagem não se mantém na tarefa de treze classes,
+discutida a seguir, em que a mesma árvore atinge apenas 30,5\%.
 
 Cabe esclarecer que os 411.435 parâmetros atribuídos à arquitetura de
 referência correspondem à configuração utilizada no Protocolo B, com três
@@ -498,11 +516,13 @@ fidelidade da reimplementação.
 
 \begin{figure*}[ht]
 \centering
-\figse{resultados/pareto.png}{0.92\textwidth}{envie este arquivo para o projeto}
-\caption{Fronteira de Pareto: acurácia no teste contra tamanho do modelo
-(esquerda) e contra latência por janela (direita), ambos em escala
-logarítmica. Quanto mais acima e mais à esquerda, melhor. A arquitetura de
-referência, em vermelho, está no canto oposto ao desejável.}
+\figse{resultados/pareto_cv.png}{0.92\textwidth}%
+  {gerado pela seção 11.7.2 do notebook}
+\caption{Fronteira de Pareto na tarefa de três classes: acurácia média das
+cinco dobras contra tamanho do modelo (esquerda) e contra latência por janela
+(direita), ambos em escala logarítmica. As barras verticais indicam o desvio
+padrão entre dobras. Quanto mais acima e mais à esquerda, melhor. A
+arquitetura de referência, em vermelho, está no canto oposto ao desejável.}
 \label{fig:pareto}
 \end{figure*}
 
@@ -512,6 +532,79 @@ repositório. Quando o ajuste não fazia parte do objetivo experimental, foram
 mantidos os valores padrão das bibliotecas. Essa escolha documenta o
 procedimento, mas não elimina possíveis diferenças de sensibilidade ao ajuste
 de hiperparâmetros entre os modelos.
+
+\subsection{Desempenho na tarefa de treze classes}
+\label{sec:treze}
+
+A tarefa de três classes do Protocolo B satura: seis modelos ficam acima de
+96\% e nenhum se distingue dos demais. Para verificar se a ordenação se mantém
+quando a tarefa exige mais, repetimos a mesma validação cruzada sobre o
+recorte de treze classes, que separa também a severidade do defeito e a
+condição de carga. É o mesmo recorte empregado por \cite{ahsan2025}.
+
+\begin{table}[ht]
+\centering
+\caption{Validação cruzada em cinco dobras contíguas, recorte de treze
+classes. Acaso em 7,7\%.}
+\label{tab:vc13}
+\begin{tabular}{lcc}
+\hline
+\textbf{Modelo} & \textbf{Acurácia (\%)} & \textbf{F1 macro (\%)} \\
+\hline
+CNN 1D média     & \textbf{98,7} $\pm$ 1,9 & \textbf{98,6} $\pm$ 1,9 \\
+SVM (RBF)        & 98,3 $\pm$ 2,1 & 98,2 $\pm$ 2,1 \\
+MLP              & 98,1 $\pm$ 2,6 & 98,0 $\pm$ 2,6 \\
+Random Forest    & 97,9 $\pm$ 2,7 & 97,9 $\pm$ 2,8 \\
+CNN 1D compacta  & 97,4 $\pm$ 3,5 & 97,4 $\pm$ 3,5 \\
+$k$-NN           & 97,2 $\pm$ 2,1 & 97,2 $\pm$ 2,1 \\
+Árvore           & 30,5 $\pm$ 0,4 & 24,1 $\pm$ 0,6 \\
+CWT-DCNN-LSTM    & 22,4 $\pm$ 8,4 & 17,1 $\pm$ 9,1 \\
+\hline
+Classe majoritária & 7,7 $\pm$ 0,0 & 1,1 $\pm$ 0,0 \\
+\hline
+\end{tabular}
+\end{table}
+
+O resultado mais relevante desta tabela é que o modelo de maior acurácia não é
+um classificador clássico. A CNN 1D média, que aprende a representação a partir
+do sinal bruto, atinge 98,7\% e supera o SVM em $+0,41$ ponto percentual, com
+intervalo de confiança de 95\% de $+0,06$ a $+0,77$ pela comparação pareada entre
+dobras. O intervalo exclui o zero, de modo que a diferença é detectável. Ela
+também supera o $k$-NN, em $+1,44$ ponto. Em relação ao Random Forest e ao MLP,
+as diferenças de $+0,72$ e $+0,62$ ponto não excluem o zero.
+
+Essa vantagem exige duas ressalvas. A primeira é de magnitude: 0,41 ponto
+percentual sobre 98,3\% corresponde, nas dobras avaliadas, a cerca de uma
+janela a cada duzentas e quarenta. A segunda é de método: as dobras de uma
+validação cruzada compartilham dados de treino entre si, o que viola a
+independência pressuposta pelo teste pareado e torna o intervalo mais estreito
+do que deveria ser. Um intervalo que exclui o zero por $0,06$ ponto, como este,
+não sustenta uma afirmação forte. Tratamos o resultado como indicativo de que a
+CNN 1D média é ao menos tão precisa quanto os classificadores clássicos nesta
+tarefa, e não como demonstração de superioridade.
+
+O ponto que interessa à pergunta deste trabalho é o que essa vantagem custa. A
+CNN 1D média ocupa 579,6~KB contra 74,2~KB do SVM e leva 15,93~ms por janela
+contra 0,48~ms, ou seja, \textbf{7,8 vezes mais espaço e 33 vezes mais tempo}
+por um ganho de 0,41 ponto percentual. Quando a acurácia satura, é o custo que
+passa a separar os modelos, e nessa dimensão a distância é de ordem de
+grandeza, não de fração de ponto.
+
+Cabe distinguir esse achado do desempenho da arquitetura de referência, que
+nesta tarefa alcança 22,4\%, com desvio padrão de 8,4 pontos entre dobras.
+A CNN 1D média a supera em 76,3 pontos percentuais. As duas são redes
+profundas e ocupam extremos opostos da tabela. O que estes resultados indicam,
+portanto, não é uma limitação do aprendizado profundo nesta base, mas uma
+limitação específica da arquitetura CWT-DCNN-LSTM, examinada na
+Seção~\ref{sec:replicacao}. O desvio padrão de 8,4 pontos, o maior de toda a
+tabela, é consistente com a instabilidade de treinamento ali descrita.
+
+Vale registrar que a árvore de decisão com profundidade 3, competitiva na
+tarefa de três classes, cai para 30,5\% aqui. Treze classes exigem mais do que
+três partições do espaço de atributos, e o limite de profundidade passa a ser
+restritivo. O modelo mais barato da fronteira deixa de ser utilizável quando a
+tarefa exige discriminar severidade, o que delimita até onde a redução de
+custo pode ser levada.
 
 \subsection{Influência do tamanho da janela no desempenho dos modelos}
 \label{sec:varredura}
@@ -853,15 +946,20 @@ protocolos. No protocolo do artigo de referência, com 13 classes, janelas de
 80 amostras e divisão aleatória dos dados, a arquitetura profunda alcança
 47,6\% de acurácia, enquanto o SVM treinado sobre 42 atributos atinge 65,4\%.
 
-No protocolo mais rigoroso, com três classes, janelas de 1024 amostras,
-divisão cronológica e conjunto de teste separado, a diferença permanece. A
-arquitetura de referência obtém 76,5\%, contra 100,0\% do modelo leve.
+No protocolo mais rigoroso, com janelas de 1024 amostras, divisão cronológica
+e validação cruzada em blocos contíguos, a diferença permanece e se amplia. Na
+tarefa de três classes, a arquitetura de referência obtém 70,2\% contra 98,1\%
+do SVM; na de treze classes, 22,4\% contra 98,3\%.
 
 Considerados em conjunto, os dois experimentos sustentam a principal
 conclusão deste trabalho: a arquitetura de referência apresenta desempenho
 inferior ao classificador leve em ambos os protocolos. Esse resultado sugere
 que a diferença não depende exclusivamente do protocolo de avaliação, embora
-os dois experimentos envolvam tarefas e configurações distintas.
+os dois experimentos envolvam tarefas e configurações distintas. Cabe
+delimitar o alcance dessa conclusão: ela diz respeito à arquitetura
+CWT-DCNN-LSTM, e não ao aprendizado profundo nesta base. Como mostra a
+Seção~\ref{sec:treze}, uma CNN 1D comum é o modelo de maior acurácia no
+recorte de treze classes.
 
 \subsection{Limitações}
 \label{sec:limitacoes}
@@ -869,24 +967,29 @@ os dois experimentos envolvam tarefas e configurações distintas.
 Os resultados apresentados estão sujeitos às restrições a seguir, que
 delimitam o alcance das conclusões e orientam a continuidade do trabalho.
 
-\textbf{Execução única na comparação principal.} A Tabela~\ref{tab:pareto}
-reporta uma única execução por modelo, sobre uma única partição cronológica.
-Esta é a mesma prática que apontamos como limitação em \cite{ahsan2025}, e o
-critério deve ser aplicado igualmente a nós. A dispersão é reportada apenas no
-Protocolo A, com três sementes. Uma avaliação com validação cruzada em blocos
-contíguos, que preserve a ordem temporal, forneceria intervalos de confiança
-para cada modelo e é o próximo passo natural.
+\textbf{Número de dobras e dependência entre elas.} A comparação principal usa
+cinco dobras de validação cruzada em blocos contíguos, o que fornece dispersão,
+mas ainda é um número pequeno para separar modelos próximos. Além disso, as
+dobras compartilham dados de treino entre si, o que viola a independência
+pressuposta pelo teste pareado e o torna anticonservador. Intervalos que
+excluem o zero por margem estreita, como o de $+0,06$ ponto registrado na
+Seção~\ref{sec:treze}, devem ser lidos como indicativos. Uma ordenação
+conclusiva entre os modelos de topo exigiria repetições independentes ou um
+segundo conjunto de dados.
 
-\textbf{Tamanho do conjunto de teste.} Com 102 janelas, o conjunto de teste do
-Protocolo B não permite distinguir modelos de alta acurácia entre si, como
-discutido na Seção anterior. Ele sustenta a separação entre o grupo dos
-modelos leves e a arquitetura de referência, mas não uma ordenação interna.
+\textbf{Tamanho do conjunto de teste.} Cada dobra avalia 135 janelas na tarefa
+de três classes e 585 na de treze, totalizando 675 e 2.925 predições. Esse
+volume sustenta com folga a separação entre o grupo dos modelos de topo e a
+arquitetura de referência, mas não uma ordenação interna ao grupo de topo,
+cujas diferenças são de fração de ponto percentual.
 
-\textbf{Granularidade da tarefa.} A tarefa de três classes do Protocolo B é
-mais simples que a de treze classes do estudo de referência, e nela a acurácia
-satura. A ordenação entre modelos se repete nos recortes de treze classes e de
-carga não vista, mas a fronteira de Pareto propriamente dita foi construída
-sobre o recorte mais simples.
+\textbf{Granularidade da tarefa.} A tarefa de três classes do Protocolo B
+satura, com seis modelos indistinguíveis acima de 96\%. O recorte de treze
+classes da Seção~\ref{sec:treze} atenua essa limitação, mas as colunas de custo
+da Tabela~\ref{tab:pareto} foram medidas na configuração de três classes. As
+variantes de treze classes diferem apenas na camada de saída, de modo que a
+ordem de grandeza das comparações de custo se mantém, ainda que os valores
+absolutos não tenham sido medidos nessa configuração.
 
 \textbf{Custo de pré-processamento e hardware.} As latências medem apenas a
 inferência do modelo, em máquina de desenvolvimento. A extração dos 42
@@ -922,12 +1025,17 @@ comparação experimental, foram adotados parâmetros complementares que
 preencheram tais lacunas.
 
 Durante a pesquisa, observou-se que algoritmos clássicos de \emph{machine
-learning} demonstraram desempenho superior aos modelos profundos de
-referência, tanto na acurácia preditiva quanto na redução do custo
-computacional, com menor ocupação de memória e menor latência de inferência.
-Tais resultados evidenciam que modelos leves representam alternativas viáveis
-e eficientes para a predição de falhas em rolamentos de motores elétricos de
-indução.
+learning} demonstraram desempenho superior ao modelo profundo de referência
+tanto na acurácia preditiva quanto no custo computacional, com menor ocupação
+de memória e menor latência de inferência. Esse resultado, porém, não se
+estende ao aprendizado profundo em geral. Quando a tarefa exige discriminar
+severidade e carga, uma CNN 1D comum alcança a maior acurácia entre todos os
+modelos avaliados, superando o melhor classificador clássico por 0,41 ponto
+percentual. A contrapartida é um custo 7,8 vezes maior em armazenamento e 33
+vezes maior em latência. O que os resultados evidenciam, portanto, é que a
+acurácia satura nesta base e deixa de ser o critério capaz de separar os
+modelos de topo; o custo computacional passa a sê-lo, e nele a vantagem dos
+modelos leves é de ordem de grandeza.
 
 Embora arquiteturas de \emph{deep learning} continuem sendo de interesse em
 cenários específicos, este estudo demonstra que modelos mais leves obtiveram
