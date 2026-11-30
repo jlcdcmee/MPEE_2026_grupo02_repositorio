@@ -1,0 +1,28 @@
+FONTE DOS DADOS
+===============
+
+Kumar, D.; Mehran, S.; Shaikh, M. Z.; Hussain, M.; Chowdhry, B. S.; Hussain, T. (2022).
+"Triaxial Bearing Vibration Dataset of Induction Motor under Varying Load Conditions".
+Mendeley Data, v2. DOI: 10.17632/fm6xzxnf36.2
+
+Artigo que descreve a base:
+Kumar, D. et al. (2022). "Triaxial bearing vibration dataset of induction motor under varying
+load conditions". Data in Brief, 42, 108315. DOI: 10.1016/j.dib.2022.108315
+
+LICENCA: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+A licenca permite redistribuicao e modificacao, inclusive comercial, desde que a autoria seja
+atribuida. Esta pasta redistribui os dados em formato convertido (sinais.npz), conforme permitido.
+
+O QUE FOI MODIFICADO EM RELACAO AO ORIGINAL
+-------------------------------------------
+- Os 38 arquivos CSV foram reunidos em um unico arquivo NumPy comprimido (sinais.npz),
+  um array por gravacao, no formato (n_leituras, 3) e tipo float32.
+- A coluna "Time Stamp" foi descartada: ela tem resolucao de 1 segundo e nao e usada,
+  pois a taxa de amostragem (10 kHz) consta do artigo de dados.
+- Os valores de aceleracao dos eixos X, Y e Z nao foram alterados.
+- Os rotulos (condicao, severidade em mm e carga em W) foram extraidos dos nomes de arquivo
+  e das pastas, e estao em indice.csv.
+
+Para refazer a conversao a partir do original: python preparar_dados.py

@@ -1,0 +1,123 @@
+ARTIGO NO FORMATO IEEE ACCESS - COMO USAR
+=========================================
+
+Conteudo deste pacote:
+
+  artigo.tex                        o artigo, em portugues
+  referencias.bib                   as referencias
+  resultados/pareto.png             figura 1
+  resultados/sensibilidade_janela.png   figura 2
+  LEIA-ME.txt                       este arquivo
+
+
+COMO IMPORTAR NO OVERLEAF
+-------------------------
+1. Overleaf > New Project > Upload Project > selecione este .zip
+2. Compile. Ele ja compila assim, usando IEEEtran como formato
+   provisorio, para voces poderem ler e revisar o texto.
+3. Para o formato OFICIAL do IEEE Access, veja o passo seguinte.
+
+
+PARA USAR O FORMATO OFICIAL DO IEEE ACCESS
+------------------------------------------
+O arquivo de classe ieeeaccess.cls nao pode ser redistribuido aqui; ele
+vem do proprio IEEE. Pegue-o de uma destas formas:
+
+  a) Overleaf > New Project > Templates > procure "IEEE Access".
+     Crie o projeto a partir do template e copie para dentro dele os
+     arquivos deste pacote (artigo.tex, referencias.bib e a pasta
+     resultados/), substituindo o .tex de exemplo.
+
+  b) Ou baixe o template em ieeeaccess.ieee.org (secao de instrucoes
+     para autores) e coloque o ieeeaccess.cls ao lado do artigo.tex.
+
+O artigo.tex detecta sozinho se o ieeeaccess.cls esta presente. Com ele,
+usa o formato oficial; sem ele, usa IEEEtran. Nao e preciso editar nada.
+
+
+O QUE AINDA FALTA
+-----------------
+1. RESUMO e PALAVRAS-CHAVE estao como "On going". Ha um rascunho de
+   resumo comentado dentro do artigo.tex, logo antes do \begin{abstract},
+   para o Wagner avaliar e ajustar.
+
+2. CONCLUSAO esta como "On going".
+
+3. A entrada ahsan2025 precisa do intervalo de paginas, que nao
+   conseguimos ler no PDF. Esta marcada com CONFIRMAR.
+
+4. A entrada patel2022axis estava TRUNCADA no arquivo do Overleaf (chave
+   aberta, o que quebra o BibTeX) e foi reescrita. Ela precisa de
+   verificacao: a consulta ao DataCite mostra que o conjunto de dados
+   DOI 10.17632/fm6xzxnf36.2 tem como autor Dileep Kumar, nao Jaheer
+   Patel. Ou e outra base, com DOI proprio, ou e atribuicao equivocada
+   da mesma base ja citada como kumar2022.
+
+5. LEVANTAMENTO DAS CITACOES: o artigo afirma que a classificacao
+   individual das 53 citacoes esta no repositorio. O arquivo
+   levantamento_citacoes.csv (na pasta do projeto) tem 8 das 53 linhas
+   classificadas; as outras 45 precisam ser preenchidas a mao antes de
+   publicar o repositorio.
+
+
+O QUE FOI CORRIGIDO NESTA VERSAO
+--------------------------------
+- Convertido do IEEE_lsens (IEEE Sensors Letters) para IEEE Access.
+- A figura do Pareto passou a usar figure*, para ocupar as duas colunas.
+- Removido o \multirow{Normal}, que estava malformado.
+- "49 citacoes" corrigido para 53, com a data do levantamento (17/11/2026).
+  O numero anterior estava desatualizado: citacoes se acumulam.
+- "Bilecik (2025)" corrigido para "Kabul (2025)". Bilecik e a universidade
+  que edita o periodico, nao o autor. O autor e Ahmet Kabul.
+- Acrescentados os dois trabalhos que faltavam para fechar os sete que
+  usam a base: Dutta et al. (2026) e Wang et al. (2025).
+- Acrescentadas tres frases explicando COMO as citacoes foram triadas e
+  declarando que o numero e um limite inferior, com apontamento para o
+  repositorio. Isso responde a pergunta previsivel sobre quais sao os
+  artigos sem gastar espaco listando os 53.
+- Removida a mencao ao Google Academico como fonte do levantamento.
+- Tabela do Pareto: acrescentada a coluna de acuracia, que o texto citava
+  mas a tabela nao trazia; acrescentada a unidade (ms) na latencia; e
+  acrescentada a linha do classificador de piso.
+- Tabela da varredura: legenda agora avisa que a CNN daquela coluna e uma
+  rede reduzida, diferente da CNN 1D compacta da tabela do Pareto. Os
+  valores pareciam contraditorios entre as duas tabelas.
+- Devolvido ao texto da varredura o paragrafo sobre a convergencia das
+  escolhas da literatura na faixa de 4 a 7 impactos, que estava na secao
+  de trabalhos relacionados dependendo de uma tabela que so aparece
+  muito depois.
+- Removidas as marcacoes "[Wagner]", "[Jeni]" e "[Jeni e Wagner]" dos
+  titulos de secao.
+- Titulos de secao traduzidos para portugues, para o artigo ficar em um
+  idioma so.
+- Corrigidos os erros de digitacao da introducao: "Diversos trabalho",
+  "apresetam", "No entando", "ifraestrutura", "acuraria", "algoritmos",
+  e "taamanho" na legenda da tabela da varredura.
+- Corrigido "apenas 7 de fato o utilizam" para "a utilizam", e o conectivo
+  "Ja \cite{ahsan2025}" para "Entre eles, \cite{ahsan2025}".
+- Referencias conferidas uma a uma pelo DOI no Crossref: titulo do
+  sia2026, DOI do zhu2025, paginas do mu2025 e os dados completos do
+  kabul2025, dutta2026 e wang2025.
+- O referencias.bib deste pacote JA ESTA UNIFICADO com o do projeto do
+  Overleaf. Ele tem 24 entradas e substitui o arquivo de la. Na uniao
+  foram removidas duas chaves repetidas (gupta2025embedded e
+  shiddiqi2026iot, que apareciam duas vezes) e as versoes antigas das
+  entradas que ainda continham "CONFIRMAR". Os comentarios "%" que
+  estavam DENTRO de entradas tambem sairam: o BibTeX nao os trata como
+  comentario, e eles podiam injetar texto na bibliografia.
+- Doze entradas do .bib ainda nao sao citadas por nenhuma secao. Isso
+  nao e erro: o BibTeX so imprime o que e citado. Elas ficam a disposicao
+  para a Introducao e a Conclusao. Vale notar que uma delas,
+  ayankoso2026performance, e justamente um dos tres trabalhos sob
+  assinatura que nao conseguimos classificar no levantamento.
+
+
+ATENCAO SOBRE O IEEE ACCESS
+---------------------------
+- E periodico em INGLES. Esta versao esta em portugues, conforme pedido.
+  A traducao tera de ser feita antes de qualquer submissao real.
+- Cobra taxa de publicacao por artigo aceito, da ordem de dois mil
+  dolares. Confirme o valor atual no site.
+- A entrega da disciplina pede PREPRINT (arXiv, TechRxiv ou Zenodo), que
+  e gratuito e imediato. Sao coisas diferentes: o preprint pode sair
+  agora, em portugues; a submissao ao IEEE Access e um processo a parte.

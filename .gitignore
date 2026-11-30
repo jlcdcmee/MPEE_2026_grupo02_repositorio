@@ -1,0 +1,20 @@
+# Saidas geradas pelo notebook. A barra inicial ancora na raiz, para nao
+# excluir por engano as figuras do artigo em artigo_access/resultados/.
+/resultados/
+
+# CSVs originais da base: sao baixados por preparar_dados.py quando preciso
+csv_original/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Arquivos compactados e copias de trabalho, que duplicam o que ja esta
+# versionado e so incham o repositorio
+*.rar
+*.zip
+Experimento1_Pareto_backup.ipynb
+
+# Versao anterior do artigo, no modelo SBC, substituida por artigo_access/
+artigo/

@@ -1,0 +1,54 @@
+primeiro_autor,ano,titulo,veiculo,doi,acesso_aberto,classificacao
+Amandip Dutta,2026,Classification of Bearing Faults from Vibration Data of Induction Motor – A Data Driven Study,"Smart innovation, systems and technologies",10.1007/978-981-95-4161-4_22,nao,usa os dados - deteccao de anomalia
+Atanas Kolev,2026,Applying Feature Extraction from Deep Learning Models for Vibration Analysis,"Lecture notes of the Institute for Computer Sciences, Social Informatics and Telecommunications Engineering",10.1007/978-3-032-33123-6_20,nao,a classificar
+Hongqi Wang,2026,A bearing fault diagnosis method based on contrastive disentanglement for single-source domain generalization,Measurement Science and Technology,10.1088/1361-6501/ae3fb7,sim,a classificar
+Ji Qi,2026,Deep Feature Uncertainty-guided Sampling for Enhancement (DFUSE) for fault diagnosis with class imbalance,SSRN Electronic Journal,10.2139/ssrn.6878406,sim,a classificar
+Jin Zhou,2026,Simultaneous estimation of fault type and severity in rolling bearings via multichannel measurement data fusion and a physics-informed measurement model,Measurement,10.1016/j.measurement.2026.121095,nao,nao verificado - sob assinatura
+Lihong Tang,2026,A novel fault diagnosis method for complex systems based on belief rule base and average causal effect,Information Sciences,10.1016/j.ins.2026.123256,nao,a classificar
+Mert Sehri,2026,Temporal Domain Vibration Fault Diagnosis of Drone Blades via Selective Embedding,Machines,10.3390/machines14020241,sim,a classificar
+Mert Sehri,2026,Data Efficient Deep Learning for Rolling Element Bearing Fault Diagnosis,uO Research (University of Ottawa),10.20381/ruor-32284,sim,a classificar
+Mert Sehri,2026,Selective embedding for data-efficient deep learning in medical image classification,International Journal of Data Science and Analytics,10.1007/s41060-026-01314-3,nao,a classificar
+Nengchao Wu,2026,A cross-condition fault diagnosis method for rolling bearings combining content-conditioned positional encoding and label-conditioned in-context learning,Measurement Science and Technology,10.1088/1361-6501/aebaa5,sim,a classificar
+Nguessan R. Tey,2026,Exploring Dataset Availability and Methods for Enhanced Automated Fault Detection in Induction Motors,IEEE Access,10.1109/access.2026.3680790,sim,a classificar
+Prachi Dixit,2026,A review on bearing fault diagnosis methods with emphasis on machine learning and deep learning applications,Next Materials,10.1016/j.nxmate.2026.102040,sim,a classificar
+Qinge Xiao,2026,Duration-Aware Part-Attention for Robust Tool Condition Monitoring With Missing Data,IEEE Transactions on Automation Science and Engineering,10.1109/tase.2026.3692240,nao,a classificar
+Trong-Du Nguyen,2026,Toward trustworthy and explainable AI-driven industrial fault diagnosis: A data-to-deployment review,Results in Engineering,10.1016/j.rineng.2026.113189,sim,a classificar
+Wei Ren Sia,2026,Real-time intelligent bearing fault diagnosis based on dual path three-folded residual network,The International Journal of Advanced Manufacturing Technology,10.1007/s00170-025-17349-y,sim,usa os dados - classifica por janelas
+Xiyuan Zhang,2026,A Zynq-Based Triaxial Vibration Sensing Station with GPS-Disciplined Timing,Sensors,10.3390/s26165089,sim,a classificar
+Xueyi Li,2026,Spatiotemporal graph neural diagnostics for rotating machinery: a single-sensor multidimensional fusion framework,Structural Health Monitoring,10.1177/14759217251414064,nao,a classificar
+Yuqi Hou,2026,A graph attention network for rotating machinery fault diagnosis driven by multi-channel vibration signal,Nondestructive Testing And Evaluation,10.1080/10589759.2026.2698053,nao,a classificar
+Ahmet Kabul,2025,Asenkron Motor İç Bilezik ve Dış Bilezik Rulman Arızalarının Dalgacık Dönüşümü Tabanlı Entropi Analizleri,Bilecik Şeyh Edebali Üniversitesi Fen Bilimleri Dergisi,10.35193/bseufbd.1482017,sim,usa os dados - sem janelamento nem classificador
+Chen Liu,2025,Fault diagnosis method based on multi-source signal fusion combined with GAN,Proceedings of the Institution of Mechanical Engineers Part D Journal of Automobile Engineering,10.1177/09544070251375563,nao,a classificar
+Chung‐Wen Hung,2025,Bearing faulty prediction based on knowledge distillation,Proceedings of International Conference on Artificial Life and Robotics,10.5954/icarob.2025.os8-5,sim,a classificar
+Chung‐Wen Hung,2025,MDML_KD: Cross-Domain Knowledge Distillation Framework for Bearing Diagnosis,IEEE Sensors Journal,10.1109/jsen.2025.3618955,nao,a classificar
+Dandan Peng,2025,A Learnable Amplitude–Phase Spectral Learning Framework for Cross-Domain Bearing Fault Diagnosis,IEEE Sensors Journal,10.1109/jsen.2025.3622959,nao,a classificar
+Fu Wang,2025,Fault Diagnosis of Tunnel Fan Motor Bearings Based on Three-dimensional Vibration Joint Prediction and Auto-Encoder Mechanism,"International Conference on Electrical, Electronic Information and Communication Engineering (EEICE)",10.1109/eeice65049.2025.11034001,nao,usa os dados - predicao triaxial com autoencoder
+Guoying Pang,2025,Research on the Intelligent Fault Diagnosis Method for the Rolling Bearing System of an Aeroengine Based on GNN and Multi-Source Information Fusion Theory,Chinese Control and Decision Conference (CCDC),10.1109/ccdc65474.2025.11090853,nao,a classificar
+Haikang Zhu,2025,A Novel Small-Sample and Multisensory Fusion Fault Diagnosis Method via Continuous Wavelet Transform and Attention Mechanism,IEEE Sensors Journal,10.1109/jsen.2025.3626533,nao,usa os dados - classifica por janelas
+Hanyu Zhang,2025,Multi-scale group Mamba network with structural attention for rotating machinery fault diagnosis using multisensor data,Advanced Engineering Informatics,10.1016/j.aei.2025.103521,nao,a classificar
+Juntong Li,2025,Time Shift Multiscale Ensemble Fuzzy Dispersion Entropy and Its Application in Bearing Fault Diagnosis,Coatings,10.3390/coatings15070779,sim,a classificar
+Mert Sehri,2025,Selective embedding for deep learning,Knowledge-Based Systems,10.1016/j.knosys.2025.114535,sim,a classificar
+Mert Sehri,2025,Industrial steel slag flow data loading method for deep learning applications,Expert Systems with Applications,10.1016/j.eswa.2025.130457,sim,a classificar
+Mohammad Rayhan,2025,Open Access Datasets for Active Magnetic Bearing High-Speed Machinery,IEEE Access,10.1109/access.2025.3586026,sim,a classificar
+Muhammad Ahsan,2025,Bearing Fault Diagnosis in Induction Motors Using Low-Cost Triaxial ADXL355 Accelerometer and a Hybrid CWT-DCNN-LSTM Model,IEEE Access,10.1109/access.2025.3577672,sim,usa os dados - classifica por janelas (referencia)
+Yongkuan Mu,2025,Towards Green Ship Intelligence: A Channel- Boosted Fusion Network for Electric Motor Bearing Fault Detection,IEEE International Conference on Electronic Measurement & Instruments,10.1109/icemi66537.2025.11306491,nao,usa os dados - classifica por janelas
+Yuling He,2025,Rotor vibration analysis of off-grid PMSG considering axial eccentricity and load variability,Journal of Vibration and Control,10.1177/10775463251370793,nao,a classificar
+Zawar Ahmed Khan,2025,Machine learning based fault classification for improved induction motor performance,PLoS ONE,10.1371/journal.pone.0335367,sim,a classificar
+Zhiwei Zhang,2025,A new large model with multi-scale feature fusion for fault diagnosis based on unified time series model,Applied Soft Computing,10.1016/j.asoc.2025.113941,nao,a classificar
+Zhongyao Wang,2025,A Novel Bearing Fault Diagnosis Method Based on Improved Convolutional Neural Network and Multi-Sensor Fusion,Machines,10.3390/machines13030216,sim,a classificar
+Alessandro Falcetta,2024,EVAD: encrypted vibrational anomaly detection with homomorphic encryption,Neural Computing and Applications,10.1007/s00521-024-09464-w,sim,a classificar
+Chenxi Li,2024,Dynamic Subdomain Pseudolabel Correction and Adaptation Framework for Multiscenario Mechanical Fault Diagnosis,IEEE Transactions on Reliability,10.1109/tr.2024.3397913,nao,a classificar
+Chun‐Yao Lee,2024,Induction motor bearing fault classification using deep neural network with particle swarm optimization‐extreme gradient boosting,IET Electric Power Applications,10.1049/elp2.12389,sim,a classificar
+Firas Saadoon Mohammed Al-Jumaili,2024,Hybrid Deep Learning Approach for Accurate Detection and Multiclass Classification of Broken Conductor Faults in Power Distribution Systems,IEEE Access,10.1109/access.2024.3514781,sim,a classificar
+Govind Vashishtha,2024,A roadmap to fault diagnosis of industrial machines via machine learning: A brief review,Measurement,10.1016/j.measurement.2024.116216,nao,a classificar
+Mansour Zoubeirou a Mayaki,2024,Deep learning based anomaly and drift detection : application to predictive maintenance in embedded systems,theses.fr (ABES),10.70675/e8e2614az79ffz4901z9c79ze9f9889ba9c4,sim,a classificar
+Muhammad Noman Riaz,2024,Vibration dataset of main journal bearings in internal combustion engines under diverse climatic and varying operating conditions,Data in Brief,10.1016/j.dib.2024.111214,sim,a classificar
+Qingbin Tong,2024,Interpretable parallel channel encoding convolutional neural network for bearing fault diagnosis,Measurement Science and Technology,10.1088/1361-6501/ad28b0,nao,a classificar
+Rüstem Binali,2024,"A Comprehensive Review on Low-Cost MEMS Accelerometers for Vibration Measurement: Types, Novel Designs, Performance Evaluation, and Applications",Journal of Molecular and Engineering Materials,10.1142/s225123732430002x,nao,a classificar
+Yawei Sun,2024,End-to-end multi-scale residual network with parallel attention mechanism for fault diagnosis under noise and small samples,ISA Transactions,10.1016/j.isatra.2024.12.023,nao,a classificar
+André Paulo Ferreira Machado,2023,Time series clustering to improve one-class classifier performance,Expert Systems with Applications,10.1016/j.eswa.2023.122895,nao,a classificar
+Lei Hou,2023,Inter-shaft Bearing Fault Diagnosis Based on Aero-engine System: A Benchmarking Dataset Study,Journal of Dynamics Monitoring and Diagnostics,10.37965/jdmd.2023.314,sim,a classificar
+Mansour Zoubeirou a Mayaki,2023,Machinery Anomaly Detection using artificial neural networks and signature feature extraction,International Joint Conference on Neural Networks (IJCNN),10.1109/ijcnn54540.2023.10191814,sim,a classificar
+Pedro Ponce,2023,A Low-Cost Microcontroller-Based Normal and Abnormal Conditions Classification Model for Induction Motors Using Self-Organizing Feature Maps (SOFM),Energies,10.3390/en16217340,sim,a classificar
+Wonho Jung,2023,Vibration and current dataset of three-phase permanent magnet synchronous motors with stator faults,Data in Brief,10.1016/j.dib.2023.108952,sim,a classificar
+Ammar Naseer,2022,Advance Fault Identification of Rolling Element Bearing,International Conference on Electrical Engineering and Sustainable Technologies (ICEEST),10.1109/iceest56292.2022.10077865,nao,a classificar

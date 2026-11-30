@@ -1,0 +1,932 @@
+% =====================================================================
+% ESTUDO DO CUSTO COMPUTACIONAL DE ALGORITMOS DE MACHINE E DEEP LEARNING
+% EM DETECCAO DE FALHAS DE MOTORES
+%
+% Formato IEEE Access. Veja LEIA-ME.txt para as instrucoes de uso.
+%
+% O documento compila de duas formas:
+%  (a) Com o ieeeaccess.cls presente na pasta, usa o formato oficial do
+%      IEEE Access. E assim que a versao de submissao deve ser compilada.
+%  (b) Sem ele, cai para IEEEtran (que existe em qualquer distribuicao) e
+%      compila mesmo assim, para que o texto possa ser revisado desde ja.
+% =====================================================================
+
+\IfFileExists{ieeeaccess.cls}%
+  {\documentclass{ieeeaccess}}%
+  {\documentclass[journal]{IEEEtran}}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage[noadjust]{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{array}
+\usepackage{makecell}
+\usepackage{url}
+\usepackage{xcolor}
+
+% ---- compatibilidade com o IEEEtran, quando o ieeeaccess.cls falta ----
+\makeatletter
+\@ifundefined{history}{\providecommand{\history}[1]{}}{}
+\@ifundefined{doi}{\providecommand{\doi}[1]{}}{}
+\@ifundefined{tfootnote}{\providecommand{\tfootnote}[1]{}}{}
+\@ifundefined{corresp}{\providecommand{\corresp}[1]{\thanks{#1}}}{}
+\@ifundefined{authorrefmark}{\providecommand{\authorrefmark}[1]{\textsuperscript{#1}}}{}
+\@ifundefined{address}{\providecommand{\address}[2][]{\thanks{\textsuperscript{#1}#2}}}{}
+\@ifundefined{keywords}{%
+  \newenvironment{keywords}{\begin{IEEEkeywords}}{\end{IEEEkeywords}}}{}
+\@ifundefined{titlepgskip}{\newlength{\titlepgskip}}{}
+\makeatother
+
+% Desenha a figura se o arquivo existir; caso contrario deixa um aviso
+% visivel, para que a falta de uma imagem nao interrompa a compilacao.
+\newcommand{\figse}[3]{%
+  \IfFileExists{#1}{\includegraphics[width=#2]{#1}}%
+   {\fbox{\parbox{0.86\linewidth}{\centering\vspace{1em}%
+    \textbf{FALTA A FIGURA:} \texttt{#1}\\[.3em]
+    \small #3\vspace{1em}}}}}
+
+\begin{document}
+
+\history{Manuscrito em preparação.}
+\doi{10.1109/ACCESS.2026.DOI}
+
+% Sem \emph no titulo: o estilo do IEEE Access ja aplica a formatacao, e a
+% troca de fonte no meio do titulo atrapalha a extracao de texto do PDF.
+\title{Estudo do custo computacional de algoritmos de machine learning e deep
+learning na detecção de falhas em motores}
+
+\author{\uppercase{Wagner dos Santos Farah Junior}\authorrefmark{1},
+\uppercase{Jeniffer Leal Cavalcante de Castro}\authorrefmark{1},
+\uppercase{Tiago Eugenio de Melo}\authorrefmark{2},
+\uppercase{Israel Gondres Torné}\authorrefmark{2}}
+
+\address[1]{PPGEEL -- Programa de Pós-Graduação em Engenharia Elétrica,
+Universidade do Estado do Amazonas, Manaus 69050-020, Brasil}
+\address[2]{Laboratório de Sistemas Embarcados, Universidade do Estado do
+Amazonas, Manaus 69050-020, Brasil}
+
+\corresp{Autor correspondente: W. Farah (e-mail: wdsfj.mee26@uea.edu.br).}
+
+\begin{abstract}
+Although machine learning and deep learning are extensively applied for
+predictive maintenance in electric induction motors, quantitative evaluations
+regarding computational cost, memory footprint, and inference latency for
+practical field deployment remain scarce. This study presents a comprehensive
+comparative evaluation between classical machine learning algorithms and deep
+neural networks for bearing fault detection, balancing predictive performance
+against computational overhead. To ground the windowing process of triaxial
+vibration signals captured by a MEMS accelerometer, a physical criterion based
+on the ball pass frequency of the outer race (BPFO = 72.7 Hz) was proposed,
+establishing a window size of 1024 samples (102.4 ms) to guarantee at least
+five fault impacts per segment. Furthermore, a strict experimental evaluation
+protocol with chronological data splitting was implemented to prevent data
+leakage between training, validation, and testing sets. Experimental results
+demonstrate that classical classifiers trained on 42 time- and
+frequency-domain features significantly outperformed the deep reference
+architecture: models such as Support Vector Machines (RBF kernel) and
+Multilayer Perceptrons (MLP) achieved 100.0\% test accuracy with minimal
+storage footprints (74.2 KB and 88.1 KB) and inference latencies below 0.7 ms
+per window. In contrast, the baseline CWT-DCNN-LSTM deep model reached an
+accuracy of 76.5\%, requiring 4.9 MB of storage and 34.54 ms of latency.
+Replication of the baseline study identified architectural inconsistencies in
+the original publication and high training instability, yielding a 48.7
+percentage point drop in average accuracy compared to published figures.
+Reported latencies cover model inference only, measured on a development
+machine rather than on embedded hardware, so they indicate rather than
+establish real-time feasibility. Within these limits, the results indicate
+that lightweight classical models are a more accurate and markedly more
+resource-efficient option for bearing fault diagnosis, and a promising
+starting point for edge deployment.
+\end{abstract}
+
+\begin{keywords}
+Bearing fault diagnosis, computational cost, machine learning, predictive
+maintenance, vibration analysis.
+\end{keywords}
+
+\titlepgskip=-15pt
+\maketitle
+
+% =====================================================================
+\section{Introdução}
+
+Com o advento da 4ª Revolução Industrial, os motores elétricos de indução
+tornaram-se equipamentos essenciais para as empresas, dada a sua
+aplicabilidade em diversos cenários, como sistemas de esteiras
+transportadoras, elevadores, unidades de tratamento de ar industriais e
+robôs. Sua utilização está diretamente relacionada ao aumento da
+produtividade e à otimização de processos. Contudo, apesar de sua robustez e
+confiabilidade em ambientes adversos, esses motores estão sujeitos a
+desgastes e falhas decorrentes de diversos fatores, que vão desde o uso
+inadequado do equipamento até a degradação natural de seus componentes ao
+longo do tempo \cite{marques2019importancia}.
+
+Para minimizar o impacto de falhas em equipamentos, foram desenvolvidas
+metodologias de manutenção, entre as quais se destacam a preventiva e a
+preditiva \cite{goulartreduccao}. A manutenção preventiva baseia-se em um
+cronograma que estabelece paradas estratégicas e periódicas dos equipamentos,
+permitindo que um técnico especializado analise seu funcionamento, avalie
+seus componentes e realize os reparos necessários. Essa abordagem pode
+reduzir significativamente o tempo de inatividade não planejado; contudo,
+torna-se uma alternativa onerosa devido à necessidade de mão de obra
+especializada. Além disso, não garante cobertura completa contra falhas, uma
+vez que estas podem ocorrer fora dos períodos estabelecidos no cronograma de
+manutenção \cite{gupta2025embedded}.
+
+Para superar essas limitações, surgiu o conceito de manutenção preditiva.
+Essa metodologia concentra-se na análise de dados obtidos de equipamentos
+para determinar se eles estão operando corretamente ou apresentando sinais de
+falha. Dependendo da arquitetura do sistema, é possível até mesmo identificar
+o tipo específico de falha que afeta o equipamento e informar o técnico a
+respeito. Sua principal vantagem é a detecção de falhas em tempo real,
+permitindo que o equipamento seja analisado sob condições reais de operação.
+No entanto, sua implementação é mais complexa do que a da manutenção
+preventiva \cite{gupta2025embedded}.
+
+Nesse contexto, diversos estudos voltados ao desenvolvimento de algoritmos de
+aprendizado de máquina e dispositivos de IoT foram realizados para viabilizar
+a implementação de sistemas de manutenção preditiva.
+
+Diversos trabalhos apresentam uma arquitetura em que um dispositivo de borda
+é responsável por coletar dados de equipamentos por meio de sensores e
+transmitir essas informações para um serviço em nuvem, onde está hospedado um
+modelo de inteligência artificial especializado em diagnóstico de falhas
+\cite{yahyati2025systematic}. No entanto, há poucos estudos que apresentam o
+custo computacional de treinamento, de inferência e de infraestrutura
+necessário para viabilizar a implementação desses sistemas em campo.
+
+Este estudo realiza uma comparação entre a acurácia e a precisão de
+algoritmos de \emph{machine learning} e \emph{deep learning} e seus
+respectivos custos computacionais, durante o treinamento e nas inferências
+realizadas após a geração do modelo treinado, levando em consideração o tempo
+e o tamanho do modelo.
+
+% =====================================================================
+\section{Trabalhos relacionados}
+
+\subsection{Levantamento dos estudos que utilizam a base}
+
+A base de \cite{kumar2022} acumula 53 citações registradas até 17 de novembro
+de 2026, das quais apenas sete de fato a utilizam como base para o
+desenvolvimento dos trabalhos. Classificamos cada citação a partir do texto
+completo, quando acessível, ou do resumo. Três trabalhos disponíveis somente
+mediante assinatura não puderam ser confirmados, de modo que esse número deve
+ser entendido como um limite inferior. A classificação individual de todas as
+citações está disponível no repositório que acompanha este artigo.
+
+Dos sete trabalhos, quatro realizam classificação a partir de janelas do
+sinal, abordagem diretamente comparável à adotada aqui. Entre eles,
+\cite{ahsan2025} propõem uma arquitetura CWT-DCNN-LSTM que utiliza janelas de
+80 amostras de um único eixo, considerando 13 classes por condição de carga.
+Os autores relatam acurácias de validação entre 95,1\% e 97,5\%. Esse
+trabalho foi adotado como principal referência por apresentar o protocolo
+experimental mais completo entre os estudos que utilizam a base.
+
+\cite{mu2025} empregam STFT e três ramos ResNet18, cujas saídas são
+combinadas por um mecanismo de atenção. Nesse caso, são utilizadas janelas de
+1000 pontos, mantendo-se o mesmo conjunto de 13 classes por condição de
+carga. Já \cite{zhu2025} combinam CWT e atenção multifluxo para analisar os
+três eixos em um cenário de poucas amostras, com janelas deslizantes de 512
+pontos, sete classes e apenas a condição de carga de 100~W. Por sua vez,
+\cite{sia2026} apresentam a rede DPTRCNN, utilizando janelas de 2560 pontos,
+exclusivamente o eixo Y e a carga de 100~W.
+
+Os três trabalhos restantes utilizam a base por caminhos que não permitem
+comparação direta. \cite{kabul2025} aplica a transformada wavelet discreta e
+calcula as entropias de Shannon, Rényi e Tsallis, sem realizar janelamento ou
+empregar um classificador. \cite{dutta2026} tratam o problema como detecção
+de anomalia sobre os três eixos. \cite{wang2025} utilizam a base em um estudo
+de rolamentos de motores de ventiladores de túnel, com predição conjunta
+triaxial e um mecanismo de autocodificador.
+
+\subsection{Critérios para a definição do tamanho da janela}
+
+Os quatro trabalhos comparáveis adotam tamanhos de janela distintos: 80
+amostras em \cite{ahsan2025}, 512 em \cite{zhu2025}, 1000 em \cite{mu2025} e
+2560 em \cite{sia2026}. Neste estudo utilizamos janelas de 1024 amostras. A
+diferença entre os extremos é expressiva: a maior janela contém 32 vezes mais
+amostras que a menor. Apesar dessa variação, nenhum dos quatro estudos
+relaciona a escolha do tamanho da janela às características físicas do
+equipamento, ao modo de operação ou ao fenômeno observado, nem apresenta
+análise de sensibilidade que permita avaliar o efeito dessa decisão.
+
+\subsection{Avaliação do custo computacional}
+
+Embora diversos trabalhos mencionem a importância da eficiência
+computacional, nenhum apresenta medidas que permitam avaliar o custo dos
+modelos propostos ou métricas que tornem esse custo aferível.
+
+Em \cite{mu2025}, a preocupação com a eficiência aparece de forma recorrente.
+Os autores descrevem sua abordagem como leve em oito passagens do texto,
+destacam a possibilidade de implantação em sistemas embarcados e aplicações
+em tempo real e apontam a elevada quantidade de parâmetros como uma limitação
+de trabalhos anteriores. Apesar disso, não informam a quantidade de
+parâmetros de sua própria arquitetura, o tamanho do modelo, o número de
+operações ou a latência de inferência. O único resultado quantitativo
+relativo apresentado é um ganho de 2,75\% na acurácia em relação à melhor
+linha de base.
+
+De maneira semelhante, \cite{zhu2025} reduzem as imagens de entrada para
+$3\times64\times64$ com o objetivo declarado de diminuir o custo
+computacional, mas não apresentam métricas que quantifiquem essa redução.
+\cite{ahsan2025}, por sua vez, também não reportam medidas de custo
+computacional.
+
+Assim, embora a economia computacional seja uma motivação explícita dos
+trabalhos mais próximos, ela não é acompanhada de avaliação quantitativa.
+Essa ausência de medidas constitui a lacuna que buscamos abordar neste
+trabalho.
+
+% =====================================================================
+\section{Materiais e métodos}
+
+\subsection{Base de dados}
+
+Utilizamos a base de \cite{kumar2022}, disponibilizada sob a licença CC BY
+4.0. O conjunto reúne 38 gravações obtidas com um acelerômetro MEMS triaxial
+ADXL355, instalado em um motor de indução trifásico acoplado por correia a um
+gerador de carga variável. Os sinais foram amostrados a 10~kHz, totalizando
+5.033.418 leituras, equivalentes a 503,3 segundos de gravação. O rolamento
+utilizado é o 6204-2Z/C3. As condições experimentais incluem o rolamento
+saudável, com e sem polia, e falhas nas pistas interna e externa em seis
+níveis de severidade, de 0,7 a 1,7~mm, sob cargas de 100, 200 e 300~W.
+
+Os 38 arquivos CSV foram convertidos para um único arquivo NumPy comprimido,
+mantendo uma matriz $(n_{\text{leituras}},3)$ para cada gravação. Preservamos
+os valores de aceleração e descartamos somente a coluna de \emph{timestamp},
+cuja resolução de 1 segundo não oferece informação temporal útil para sinais
+amostrados a 10~kHz. Cada gravação permanece separada, pois concatenar os
+arquivos introduziria transições artificiais no sinal. Os rótulos foram
+extraídos dos nomes dos arquivos e armazenados em um catálogo independente.
+
+\subsection{Dimensionamento do tamanho das janelas}
+\label{sec:janela}
+
+Uma falha localizada na pista do rolamento gera impactos periódicos à medida
+que as esferas passam pela região danificada. Para a pista externa, a
+frequência de passagem das esferas é dada por
+
+\begin{equation}
+\text{BPFO} = \frac{n}{2}\left(1 - \frac{d}{D}\cos\varphi\right) f_r ,
+\end{equation}
+
+em que $n=8$ é o número de esferas, $d=7{,}94$~mm é o diâmetro de cada
+esfera, $D=33{,}5$~mm é o diâmetro primitivo e $\varphi=0$ é o ângulo de
+contato, considerando um rolamento radial de esferas. Adotamos uma frequência
+de rotação $f_r=23{,}8$~Hz, correspondente a 1430~rpm, valor compatível com
+um motor de quatro polos alimentado por uma rede de 50~Hz e com escorregamento
+típico. Com esses parâmetros, obtemos BPFO $=72{,}7$~Hz, o que corresponde a
+um impacto a cada 13,7~ms.
+
+Para definir o tamanho da janela, estabelecemos que ela deveria conter
+\textbf{ao menos cinco impactos} da pista externa. A intenção é permitir que
+o modelo observe a periodicidade característica da falha, em vez de depender
+de um transiente isolado. Utilizamos a pista externa como referência porque
+sua frequência de defeito é a menor entre as duas pistas. Assim, uma janela
+que atende a esse critério também comporta o número mínimo de impactos da
+pista interna.
+
+A escolha foi de 1024 amostras por janela, equivalentes a 102,4~ms. Nesse
+intervalo, são esperados aproximadamente 7,5 impactos da pista externa e 12,1
+da pista interna. Esse tamanho é mantido ao longo do trabalho, e sua
+adequação é examinada empiricamente na Seção~\ref{sec:varredura}. Para
+comparação, a janela de 80 amostras utilizada por \cite{ahsan2025} tem
+duração inferior ao intervalo entre dois impactos consecutivos da pista
+externa.
+
+\subsection{Divisão sem vazamento}
+
+Janelas extraídas de posições próximas em uma mesma gravação tendem a
+apresentar sinais muito semelhantes. Quando a divisão entre treino e teste é
+feita aleatoriamente sobre essas janelas, segmentos vizinhos podem acabar em
+conjuntos diferentes. Nesse caso, a acurácia obtida pode refletir a
+semelhança entre os exemplos, e não necessariamente a capacidade do modelo de
+generalizar.
+
+Para reduzir esse problema, adotamos os seguintes cuidados:
+
+\begin{itemize}
+\item \textbf{Corte cronológico dentro de cada gravação.} Cada gravação é
+dividida em três blocos contíguos, respeitando a ordem temporal original:
+70\% para treino, 15\% para validação e 15\% para teste. As janelas são
+extraídas separadamente de cada bloco, sem atravessar as fronteiras entre as
+partições.
+
+\item \textbf{Sobreposição apenas no treino.} Nos conjuntos de validação e
+teste, utilizamos janelas disjuntas, com passo igual ao próprio tamanho da
+janela. No treino, o passo corresponde à metade desse tamanho, produzindo
+50\% de sobreposição e aproximadamente dobrando a quantidade de exemplos
+disponíveis. Essa sobreposição funciona como técnica de aumento de dados.
+Como as partições ocupam intervalos temporais distintos e nenhuma janela
+ultrapassa seus limites, as leituras utilizadas no treino não reaparecem na
+validação ou no teste.
+
+\item \textbf{Classes equilibradas por subamostragem.} Em cada partição,
+reduzimos todas as classes ao tamanho da menos numerosa. Com isso, evitamos
+que a distribuição desigual das classes favoreça a acurácia e fazemos com que
+o desempenho de um classificador que sempre prevê a classe majoritária
+corresponda ao nível do acaso.
+\end{itemize}
+
+Esse procedimento representa uma diferença importante em relação aos
+protocolos encontrados na literatura. Nenhum dos quatro trabalhos que
+realizam classificação por janelas descreve uma divisão cronológica dos
+dados. \cite{zhu2025} utilizam explicitamente janelas deslizantes sobrepostas
+para ampliar o volume de dados dessa base. Já \cite{sia2026} selecionam
+segmentos sobrepostos de maneira alternada, fazendo com que segmentos
+destinados ao teste compartilhem leituras com segmentos vizinhos utilizados
+no treino.
+
+\subsection{Atributos e modelos}
+
+Nos modelos clássicos, representamos cada janela por 14 atributos extraídos
+de cada eixo do acelerômetro, totalizando 42 atributos. Desse conjunto, dez
+correspondem a estatísticas calculadas no domínio do tempo, incluindo valor
+eficaz, curtose, assimetria, fator de crista e fator de forma. Os outros
+quatro representam a energia distribuída em diferentes faixas de frequência.
+
+Comparamos cinco algoritmos clássicos: árvore de decisão, $k$ vizinhos mais
+próximos, SVM com núcleo RBF, floresta aleatória e perceptron multicamadas.
+Também avaliamos duas redes convolucionais 1D de diferentes portes, que
+recebem diretamente o sinal de aceleração, além da arquitetura CWT-DCNN-LSTM
+proposta por \cite{ahsan2025}, utilizada como referência. Incluímos ainda um
+classificador que sempre prevê a classe majoritária, para estabelecer um
+desempenho de base.
+
+\subsection{Metodologia de avaliação do custo computacional}
+
+A avaliação considera tanto o desempenho preditivo quanto o custo
+computacional de cada modelo. No conjunto de teste, registramos acurácia, F1
+macro e acurácia balanceada. Também medimos o tamanho do modelo serializado,
+em KB, o número de parâmetros, o tempo de treinamento e a latência média de
+inferência por janela.
+
+A latência é medida sobre o conjunto de teste, após o descarte das primeiras
+execuções, utilizadas para aquecimento. No caso da arquitetura de referência,
+o tempo necessário para calcular a transformada wavelet não é contabilizado
+na latência. Essa diferença favorece a arquitetura de referência na
+comparação de custo computacional e deve ser considerada na interpretação dos
+resultados.
+
+\subsection{Definição dos protocolos de avaliação experimental}
+
+Adotamos dois protocolos de avaliação, com objetivos diferentes. O primeiro
+permite comparar os resultados com os valores publicados na literatura. O
+segundo utiliza uma separação temporal mais rigorosa e fornece a base para as
+conclusões deste trabalho.
+
+\subsubsection{Protocolo A: replicação do estudo de referência}
+
+O Protocolo A tem como objetivo reproduzir, de forma aproximada, as condições
+experimentais descritas por \cite{ahsan2025}. Para isso, são consideradas 13
+classes de uma única condição de carga, utilizando janelas de 80 amostras. Os
+dados são divididos aleatoriamente em 80\% para treinamento e 20\% para
+validação, sem a utilização de um conjunto de teste independente. Esse
+protocolo é empregado exclusivamente para comparar os resultados obtidos com
+aqueles apresentados no estudo de referência.
+
+\subsubsection{Protocolo B: avaliação experimental dos modelos}
+
+O Protocolo B é destinado à avaliação comparativa dos modelos, considerando
+tanto o desempenho de classificação quanto o custo computacional. Nesse
+protocolo, os dados são divididos cronologicamente em três conjuntos
+independentes, destinados ao treinamento, à validação e ao teste.
+
+São utilizadas janelas de 1024 amostras, cujo dimensionamento é fundamentado
+nos critérios apresentados na Seção~\ref{sec:janela}. As métricas de
+desempenho são calculadas sobre o conjunto de teste, e os resultados obtidos
+constituem a base das análises e conclusões deste trabalho.
+
+O Protocolo B distingue três classes --- rolamento saudável, falha na pista
+interna e falha na pista externa --- enquanto o estudo de referência distingue
+treze, separando também os seis níveis de severidade. Essa diferença precisa
+ser declarada de forma explícita, porque a tarefa de três classes é mais
+simples e, portanto, mais favorável a qualquer classificador. A escolha
+responde ao objetivo deste trabalho, que é a comparação de custo entre modelos
+sob um protocolo livre de vazamento, e não a maximização de acurácia em uma
+tarefa de granularidade fina. Ainda assim, a comparação entre modelos no
+recorte de treze classes está disponível no Protocolo A
+(Tabela~\ref{tab:protoA}), em que o SVM supera a arquitetura de referência por
+17,8 pontos percentuais, e no experimento de carga não vista
+(Tabela~\ref{tab:cargafora}). A conclusão sobre a ordenação entre os modelos é
+a mesma nos três cenários, o que reduz, mas não elimina, a dependência do
+recorte adotado.
+
+Para garantir a reprodutibilidade dos experimentos, todas as sementes
+aleatórias são fixadas. As versões das bibliotecas, as informações de
+hardware e os tempos de execução também são registrados automaticamente junto
+aos resultados.
+
+% =====================================================================
+\section{Resultados e discussão}
+
+\subsection{Fronteira de Pareto entre acurácia e custo}
+
+% table* ocupa a largura das duas colunas. Com 6 colunas, esta tabela nao
+% cabe em uma coluna so do formato do IEEE Access.
+\begin{table*}[!t]
+\centering
+\caption{Desempenho e custo computacional no Protocolo B, conjunto de teste
+de 102 janelas.}
+\label{tab:pareto}
+\begin{tabular}{lccccc}
+\hline
+\textbf{Modelo} & \textbf{Acurácia (\%)} & \textbf{F1 macro} &
+\textbf{Tamanho (KB)} & \textbf{Parâmetros} & \textbf{Latência (ms)} \\
+\hline
+SVM (RBF)        & 100,0 & 1,000 & 74,2    & ---     & \textbf{0,48} \\
+MLP              & 100,0 & 1,000 & 88,1    & 4.832   & 0,64 \\
+$k$-NN           & 100,0 & 1,000 & 166,6   & ---     & 0,98 \\
+Random Forest    & 99,0  & 0,990 & 624,2   & 6.892   & 33,08 \\
+CNN 1D média     & 98,0  & 0,980 & 579,6   & 44.675  & 15,93 \\
+CNN 1D compacta  & 97,1  & 0,971 & 94,3    & 3.107   & 14,57 \\
+Árvore           & 87,3  & 0,870 & \textbf{1,9} & --- & 0,16 \\
+CWT-DCNN-LSTM    & 76,5  & 0,751 & 4.907,1 & 411.435 & 34,54 \\
+\hline
+Classe majoritária & 33,3 & 0,167 & 0,5    & ---     & 0,03 \\
+\hline
+\end{tabular}
+\end{table*}
+
+Os resultados mostram uma relação inversa à que se poderia esperar entre
+complexidade e desempenho. Entre os modelos treinados, a arquitetura de
+referência apresenta a menor acurácia, desconsiderando apenas o classificador
+de piso, e também o maior custo de armazenamento e a maior latência de
+inferência. Em comparação com o SVM de núcleo RBF, treinado sobre os 42
+atributos, a arquitetura de referência ocupa \textbf{66 vezes mais espaço} em
+disco e leva \textbf{72 vezes mais tempo} para classificar cada janela,
+embora sua acurácia seja 23,5 pontos percentuais inferior. Essa diferença de
+custo é ainda conservadora, pois o tempo informado para a referência não
+inclui a transformada wavelet realizada antes da inferência.
+
+Três classificadores clássicos acertaram todas as 102 janelas do conjunto de
+teste. Esse empate exige cautela na leitura: com 102 amostras, um acerto de
+102 em 102 corresponde a um limite inferior de aproximadamente 96\% em
+intervalo de confiança de 95\% pelo método de Wilson. SVM, MLP e $k$-NN são,
+portanto, \textbf{estatisticamente indistinguíveis entre si} neste conjunto, e
+a ordenação entre eles não deve ser interpretada como diferença de desempenho.
+O que o conjunto permite afirmar é a separação em relação à arquitetura de
+referência, de 23,5 pontos percentuais, que excede com folga a margem do
+intervalo.
+
+Entre os três, o SVM apresentou o menor custo, com 74~KB de armazenamento e
+latência de 0,48~ms. Cada janela corresponde a 102~ms de sinal, de modo que a
+inferência do modelo consome uma fração pequena desse intervalo. Essa
+comparação, porém, \textbf{não caracteriza viabilidade em tempo real}: a medida
+exclui a extração dos 42 atributos, que envolve uma transformada de Fourier
+por janela e não foi cronometrada, e foi obtida em máquina de
+desenvolvimento, não em hardware embarcado. A exclusão do pré-processamento é
+simétrica, já que a transformada wavelet da referência também fica de fora,
+mas o orçamento temporal absoluto só poderá ser afirmado após medição no
+dispositivo alvo.
+
+Mesmo a árvore de decisão com profundidade 3, que ocupa apenas 1,9~KB,
+alcançou 87,3\% de acurácia. Isso representa uma vantagem de 10,8 pontos
+percentuais sobre a arquitetura de referência, apesar de ser aproximadamente
+2.600 vezes menor.
+
+Cabe esclarecer que os 411.435 parâmetros atribuídos à arquitetura de
+referência correspondem à configuração utilizada no Protocolo B, com três
+canais de entrada e três classes de saída. Já a variante reproduzida no
+Protocolo A segue a configuração do artigo original, com um canal de entrada
+e treze classes, totalizando 469.013 parâmetros. Esse último valor coincide
+com o publicado e é utilizado na Seção~\ref{sec:replicacao} para verificar a
+fidelidade da reimplementação.
+
+\begin{figure*}[ht]
+\centering
+\figse{resultados/pareto.png}{0.92\textwidth}{envie este arquivo para o projeto}
+\caption{Fronteira de Pareto: acurácia no teste contra tamanho do modelo
+(esquerda) e contra latência por janela (direita), ambos em escala
+logarítmica. Quanto mais acima e mais à esquerda, melhor. A arquitetura de
+referência, em vermelho, está no canto oposto ao desejável.}
+\label{fig:pareto}
+\end{figure*}
+
+Os hiperparâmetros e critérios de parada de todos os modelos estão
+documentados no arquivo \texttt{hiperparametros.csv}, disponível no
+repositório. Quando o ajuste não fazia parte do objetivo experimental, foram
+mantidos os valores padrão das bibliotecas. Essa escolha documenta o
+procedimento, mas não elimina possíveis diferenças de sensibilidade ao ajuste
+de hiperparâmetros entre os modelos.
+
+\subsection{Influência do tamanho da janela no desempenho dos modelos}
+\label{sec:varredura}
+
+Para avaliar a escolha apresentada na Seção~\ref{sec:janela}, realizamos uma
+varredura com nove tamanhos de janela, entre 80 e 4096 amostras. O intervalo
+inclui os quatro tamanhos empregados em trabalhos anteriores com esta base.
+Em todos os experimentos, mantivemos o mesmo modelo e protocolo, alterando
+somente o comprimento da janela.
+
+Essa escolha envolve dois efeitos que atuam em sentidos contrários. Janelas
+mais longas abrangem um número maior de impactos associados ao defeito, o que
+pode facilitar a discriminação entre classes. Por outro lado, como a
+quantidade total de sinal disponível permanece fixa, o aumento do comprimento
+reduz proporcionalmente o número de exemplos. A Tabela~\ref{tab:varredura}
+apresenta esse comportamento. O conjunto de teste passa de aproximadamente
+1.300 janelas, quando são utilizadas 80 amostras, para cerca de 24 janelas
+com 4096 amostras.
+
+\begin{table}[ht]
+\centering
+\caption{Desempenho dos modelos em função do tamanho da janela. A última
+coluna é uma CNN 1D reduzida, mantida fixa em todos os pontos, e não
+corresponde à CNN 1D compacta da Tabela~\ref{tab:pareto}.}
+\label{tab:varredura}
+\begin{tabular}{rrrcc}
+\hline
+\makecell{\textbf{Janela}\\\textbf{(amostras)}} & \textbf{Impactos} &
+\makecell{\textbf{Janelas de}\\\textbf{treino}} &
+\textbf{Random Forest} & \makecell{\textbf{CNN 1D}\\\textbf{reduzida}} \\
+\hline
+80    & 0,6  & 12.363 & 92,1\%  & 89,7\%  \\
+128   & 0,9  & 7.722  & 94,8\%  & 92,0\%  \\
+256   & 1,9  & 3.855  & 97,1\%  & \textbf{95,9\%} \\
+512   & 3,7  & 1.923  & 97,1\%  & 90,7\%  \\
+1000  & 7,3  & 981    & \textbf{100,0\%} & 90,2\% \\
+1024  & 7,4  & 957    & 99,0\%  & 86,3\%  \\
+2048  & 14,9 & 474    & 95,8\%  & 79,2\%  \\
+2560  & 18,6 & 375    & 94,4\%  & 66,7\%  \\
+4096  & 29,8 & 231    & 100,0\%$^{*}$ & 50,0\%$^{*}$ \\
+\hline
+\multicolumn{5}{l}{\footnotesize $^{*}$ apenas cerca de 24 janelas de teste;
+valores sem significado estatístico.}
+\end{tabular}
+\end{table}
+
+No caso do classificador baseado em atributos, os resultados sustentam a
+escolha da janela. A acurácia do Random Forest aumenta de 92,1\%, com 80
+amostras, até atingir seus maiores valores na faixa de 1000 a 1024 amostras,
+próxima à escolha estabelecida pelo critério físico de cinco impactos. Em
+2048 e 2560 amostras, quando o conjunto de treino passa a conter menos de 500
+janelas, o desempenho diminui em relação ao observado em 1000 e 1024
+amostras. O resultado de 4096 amostras não permite estabelecer a continuidade
+dessa tendência, devido ao pequeno conjunto de teste. A janela de 80 amostras
+utilizada por \cite{ahsan2025} apresenta acurácia 6,9 pontos percentuais
+inferior à obtida com a janela deste trabalho, mesmo com um classificador
+robusto, sendo a menor acurácia observada entre as nove configurações
+avaliadas para esse classificador. Em contrapartida, os tamanhos de 512 e
+1000 amostras, empregados em estudos mais recentes, encontram-se na região de
+melhor desempenho da curva. Essa proximidade de tamanhos é compatível com
+bons resultados, mas não permite explicar isoladamente as acurácias relatadas
+nesses trabalhos.
+
+Ao observar essa distribuição, nota-se que duas das quatro escolhas da
+literatura correspondem a janelas com aproximadamente 4 a 7 impactos do
+defeito, faixa na qual também se encontra a janela adotada neste trabalho. As
+outras duas escolhas ficam nos extremos. Essa concentração de escolhas
+independentes na faixa intermediária é compatível com o critério físico
+utilizado aqui, embora nenhum dos trabalhos anteriores apresente essa
+justificativa.
+
+O comportamento, porém, muda conforme a família de modelos. A CNN 1D
+reduzida, que recebe diretamente o sinal bruto, alcança sua maior acurácia
+com 256 amostras. Nos tamanhos maiores avaliados, o desempenho diminui,
+chegando a 50,0\% com 4096 amostras, resultado que deve ser interpretado com
+cautela pelo número reduzido de janelas de teste. Diferentemente do
+classificador baseado em atributos, a rede precisa aprender também a
+representação do sinal, o que aumenta sua dependência da quantidade de
+exemplos disponíveis. Assim, a redução do conjunto de treino prejudica o
+aprendizado antes que a presença de mais impactos em cada janela consiga
+compensar essa perda.
+
+Isso delimita o alcance do critério físico utilizado neste trabalho. A janela
+de 1024 amostras apresenta desempenho elevado para o classificador baseado em
+atributos, em uma faixa que inclui o melhor resultado observado em 1000
+amostras. Esses resultados sustentam sua adequação ao objetivo deste estudo,
+mas não demonstram que ela seja ótima para toda arquitetura ou condição
+experimental. No caso de redes convolucionais aplicadas diretamente ao sinal
+bruto, a varredura precisa ser realizada novamente.
+
+Essa diferença entre os modelos também contribui para a interpretação dos
+resultados gerais. Além de apresentarem maior custo computacional, as
+arquiteturas profundas precisam aprender representações a partir dos exemplos
+disponíveis. Na CNN 1D reduzida e nas condições desta varredura, a redução do
+número de exemplos acompanha a perda de acurácia nas janelas mais longas, sem
+demonstrar, isoladamente, uma relação causal.
+
+\begin{figure}[ht]
+\centering
+\figse{resultados/sensibilidade_janela.png}{\linewidth}{envie este arquivo para o projeto}
+\caption{Acurácia em função do tamanho da janela, com o eixo superior
+indicando o número de impactos de pista externa contidos em cada janela. As
+janelas adotadas na literatura estão assinaladas; a de \cite{mu2025}, de 1000
+pontos, é visualmente indistinguível da nossa nesta escala. A faixa cinzenta
+marca a região em que o conjunto de teste tem cerca de 24 janelas.}
+\label{fig:varredura}
+\end{figure}
+
+\subsection{Generalização para carga não vista}
+
+No Protocolo B, treino e teste são extraídos das mesmas gravações, mas de
+blocos temporais diferentes. O Protocolo A, por sua vez, utiliza divisão
+aleatória entre treino e validação, sem teste independente. Esse nível de
+exigência é semelhante ao do estudo de referência, que treina um modelo
+específico para cada carga. Para avaliar uma situação mais desafiadora,
+realizamos um experimento em que o classificador é treinado com duas
+condições de carga e testado na terceira, sem que tenha recebido exemplos
+dessa condição durante o treinamento. O objetivo é verificar se o modelo
+consegue reconhecer características do defeito que se mantêm entre diferentes
+cargas, em vez de depender de particularidades de cada gravação.
+
+Como as gravações de condição saudável não possuem carga elétrica declarada,
+elas permanecem no conjunto de treino em todas as configurações. O teste,
+portanto, considera somente as classes de falha na pista interna e na pista
+externa, tornando a tarefa binária, com nível de acaso de 50\%. Esse tipo de
+avaliação não foi realizado no trabalho de referência.
+
+\begin{table}[ht]
+\centering
+\caption{Teste de generalização para carga não vista: treino em duas cargas,
+teste na terceira. Duas classes, acaso em 50\%.}
+\label{tab:cargafora}
+\begin{tabular}{lrcc}
+\hline
+\makecell{\textbf{Carga de}\\\textbf{teste}} &
+\makecell{\textbf{Janelas de}\\\textbf{teste}} &
+\textbf{Random Forest} & \makecell{\textbf{CNN 1D}\\\textbf{compacta}} \\
+\hline
+100 W & 1.570 & 84,6\% & 79,0\% \\
+200 W & 1.592 & 88,4\% & 86,8\% \\
+300 W & 1.414 & 83,7\% & 81,8\% \\
+\hline
+Média & & \textbf{85,6\%} & 82,2\% \\
+\hline
+\end{tabular}
+\end{table}
+
+No experimento de carga não vista, o Random Forest alcança acurácia média de
+85,6\%. Esse valor é inferior aos resultados obtidos no Protocolo B, mas não
+representa uma medida direta da queda de generalização: além da mudança de
+carga, a tarefa passa de três classes para duas, com nível de acaso
+diferente. Ainda assim, os resultados permitem duas observações.
+
+A primeira é que, nas três condições de carga, a acurácia permanece
+consideravelmente acima dos 50\% esperados ao acaso. Isso fornece evidência
+de que o classificador aprende características dos defeitos que se transferem
+entre cargas, embora não descarte a influência de outras particularidades das
+gravações. A segunda é que o Random Forest supera a CNN 1D compacta em todas
+as cargas avaliadas, repetindo o comportamento observado nos experimentos
+anteriores: a maior complexidade do modelo convolucional não se traduz em
+maior acurácia nesse experimento.
+
+Entre os experimentos apresentados, este é também o cenário em que a acurácia
+ainda permite distinguir o desempenho dos modelos de maneira mais informativa.
+Por esse motivo, recomendamos que trabalhos futuros priorizem avaliações com
+condições de carga não observadas durante o treinamento.
+
+\subsection{Replicação do trabalho de referência}
+\label{sec:replicacao}
+
+A arquitetura CWT-DCNN-LSTM foi reimplementada com base na descrição textual
+de \cite{ahsan2025}. Durante esse processo, identificamos uma inconsistência
+no artigo original. O pseudocódigo apresentado na Tabela 2 daquele trabalho
+especifica uma camada densa com 512 unidades e três camadas LSTM com 256, 128
+e 64 unidades. Já a descrição em texto apresenta uma camada densa de 256
+unidades, seguida de LSTM com 128, 64 e 32 unidades.
+
+Optamos pela configuração descrita no texto porque ela permite conferir as
+contagens de parâmetros informadas pelos autores. Nossa implementação
+reproduziu exatamente esses valores: 14.440 e 51.280 parâmetros nas últimas
+camadas convolucionais, 82.176 na camada densa e 197.120, 49.408 e 12.416 nas
+três camadas LSTM. Com 13 classes de saída, o modelo totaliza 469.013
+parâmetros. Também foram reproduzidas todas as dimensões intermediárias
+publicadas, incluindo o achatamento em um vetor de 320 valores. Dessa forma,
+a correspondência arquitetural foi verificada diretamente, em vez de apenas
+presumida.
+
+% table*: sete colunas nao cabem em uma coluna do formato do IEEE Access.
+\begin{table*}[!t]
+\centering
+\caption{Protocolo A: replicação de \cite{ahsan2025}, 10.400 janelas por
+carga, média de três sementes. As colunas pior e melhor são as execuções
+extremas, e \emph{degen.} conta as execuções que responderam mais de 90\% das
+janelas com uma única classe ou ficaram abaixo do dobro do acaso.}
+\label{tab:protoA}
+\begin{tabular}{lcccccc}
+\hline
+\textbf{Carga} & \textbf{Publicado} & \textbf{Nossa replicação}
+& \textbf{Pior} & \textbf{Melhor} & \textbf{Degen.} & \textbf{SVM} \\
+\hline
+100 W & 96,4\% & 47,7\% $\pm$ 6,4  & 38,6\% & 52,4\% & 0/3 & 62,5\% \\
+200 W & 97,5\% & 39,2\% $\pm$ 19,8 & 11,3\% & 53,5\% & 1/3 & 66,4\% \\
+300 W & 95,1\% & 56,0\% $\pm$ 1,0  & 54,6\% & 57,1\% & 0/3 & 67,2\% \\
+\hline
+Média & 96,3\% & \textbf{47,6\%} & --- & --- & 1/9 & \textbf{65,4\%} \\
+\hline
+\end{tabular}
+\end{table*}
+
+Como mostra a Tabela~\ref{tab:protoA}, a acurácia média obtida na replicação
+ficou 48,7 pontos percentuais abaixo do valor publicado. Dois resultados
+ajudam a compreender essa diferença e indicam que ela não pode ser atribuída
+simplesmente a uma implementação incorreta da arquitetura.
+
+\textbf{Instabilidade durante o treinamento.} A variação entre sementes foi
+expressiva, especialmente na carga de 200~W, para a qual o desvio chegou a
+19,8 pontos percentuais. Nessa condição, a pior execução alcançou apenas
+11,3\% de acurácia, enquanto a melhor chegou a 53,5\%. A amplitude dessa
+variação é comparável à própria medida de desempenho. Já na carga de 300~W,
+com o mesmo número de janelas e orçamento de épocas, o desvio foi de apenas
+1,0 ponto percentual.
+
+Esses resultados mostram que a instabilidade depende também dos dados
+utilizados, não sendo uniforme entre as condições de carga. Por isso, fixar
+uma única semente não resolve o problema. Entre as nove execuções realizadas,
+uma apresentou comportamento degenerado, atribuindo praticamente todas as
+janelas a uma mesma classe.
+
+Uma explicação provável está na própria organização da arquitetura descrita
+no artigo. Após o bloco convolucional, a representação é achatada em 320
+valores, processada por uma camada densa de 256 unidades e remodelada como
+uma sequência com apenas um passo temporal. Sobre essa representação são
+aplicadas três camadas LSTM em série. Com somente um passo, a LSTM deixa de
+explorar dependências temporais ao longo de uma sequência e passa a
+funcionar, na prática, como uma camada densa com mecanismos de portas. O
+empilhamento de três dessas camadas, sem normalização de lote, pode favorecer
+a saturação e dificultar a propagação dos gradientes.
+
+Diante dessa variabilidade, apresentamos a média e a dispersão de três
+sementes, além da quantidade de execuções degeneradas. Uma preocupação
+semelhante aparece em \cite{mu2025}, que utilizam dez execuções com esta mesma
+base. Em contraste, \cite{ahsan2025} apresentam um único resultado com duas
+casas decimais, sem informar a dispersão ou o número de execuções realizadas.
+
+\textbf{Limitações da representação de entrada.} Quando as acurácias de
+treinamento e validação permanecem baixas ao mesmo tempo, duas explicações
+são possíveis: o modelo pode não ter sido suficientemente ajustado, ou a
+representação de entrada pode ter descartado informações necessárias para
+distinguir as classes.
+
+Para investigar essa questão, utilizamos uma sonda de representação. O
+procedimento consiste em manter fixo um classificador deliberadamente
+simples, neste caso uma regressão logística aplicada à imagem CWT reduzida, e
+modificar apenas a entrada. Como esse classificador possui capacidade
+limitada para compensar deficiências da representação, seu desempenho permite
+avaliar quanta informação discriminativa permanece disponível. Os resultados
+estão na Tabela~\ref{tab:sonda}.
+
+\begin{table}[ht]
+\centering
+\caption{Sonda de representação: regressão logística sobre a imagem CWT
+reduzida, 13 classes, carga de 100~W. Apenas a entrada varia.}
+\label{tab:sonda}
+\begin{tabular}{llcc}
+\hline
+\textbf{Canais} & \textbf{Normalização} & \textbf{Treino} & \textbf{Validação} \\
+\hline
+1 (eixo Y)  & por janela & 44,1\%  & 24,2\% \\
+1 (eixo Y)  & global     & 61,7\%  & 46,7\% \\
+3 (X, Y, Z) & por janela & 98,1\%  & 51,2\% \\
+3 (X, Y, Z) & global     & 100,0\% & \textbf{70,2\%} \\
+\hline
+\end{tabular}
+\end{table}
+
+Na configuração de um único eixo, a normalização de cada janela pelo seu
+próprio valor máximo está associada a uma redução de 22,5 pontos percentuais
+na acurácia de validação, possivelmente porque elimina informações de
+amplitude dos impactos, que constituem uma das principais pistas para
+identificar a severidade do defeito. A importância dessa informação também
+aparece no fato de que o valor eficaz de um único eixo, considerado
+isoladamente, já permite classificar 32,7\% das 13 classes. Com normalização
+global, utilizar apenas um eixo em vez de três está associado a uma diferença
+de 23,5 pontos percentuais na acurácia de validação. Na comparação entre a
+configuração com três eixos e normalização global (70,2\%) e aquela com um
+eixo e normalização por janela (24,2\%), a diferença total é de 46,0 pontos
+percentuais. Esse contraste não deve ser interpretado como soma independente
+dos efeitos, pois os resultados também dependem da combinação entre número de
+canais e normalização.
+
+A comparação mais reveladora ocorre entre a sonda linear e a arquitetura
+profunda. Com a melhor configuração de entrada, a regressão logística alcança
+70,2\% de acurácia, superando os 47,6\% obtidos pela rede de 469.013
+parâmetros com a representação especificada no artigo. Mesmo sem capacidade
+para compensar limitações da entrada, o classificador simples apresenta
+desempenho superior quando recebe uma representação mais informativa.
+
+Esse resultado sugere que a representação dos dados contribui
+substancialmente para a limitação observada. Entretanto, como a sonda e a
+rede profunda não utilizam a mesma configuração de entrada, a comparação
+isolada não permite descartar efeitos da otimização, da capacidade do modelo
+ou do treinamento. Há também uma relação direta com o critério físico
+discutido na Seção~\ref{sec:janela}: a entrada original, formada por um único
+canal e janelas de 80 amostras, equivalentes a 8~ms, é menor que o intervalo
+médio estimado entre impactos consecutivos da pista externa, o que não
+significa que uma janela não possa conter um transiente individual.
+
+\subsection{Os dois protocolos lado a lado}
+
+A comparação entre os protocolos permite verificar se a ordenação observada
+entre os modelos se mantém em duas tarefas e condições de avaliação
+diferentes; os valores absolutos não são diretamente comparáveis entre
+protocolos. No protocolo do artigo de referência, com 13 classes, janelas de
+80 amostras e divisão aleatória dos dados, a arquitetura profunda alcança
+47,6\% de acurácia, enquanto o SVM treinado sobre 42 atributos atinge 65,4\%.
+
+No protocolo mais rigoroso, com três classes, janelas de 1024 amostras,
+divisão cronológica e conjunto de teste separado, a diferença permanece. A
+arquitetura de referência obtém 76,5\%, contra 100,0\% do modelo leve.
+
+Considerados em conjunto, os dois experimentos sustentam a principal
+conclusão deste trabalho: a arquitetura de referência apresenta desempenho
+inferior ao classificador leve em ambos os protocolos. Esse resultado sugere
+que a diferença não depende exclusivamente do protocolo de avaliação, embora
+os dois experimentos envolvam tarefas e configurações distintas.
+
+\subsection{Limitações}
+\label{sec:limitacoes}
+
+Os resultados apresentados estão sujeitos às restrições a seguir, que
+delimitam o alcance das conclusões e orientam a continuidade do trabalho.
+
+\textbf{Execução única na comparação principal.} A Tabela~\ref{tab:pareto}
+reporta uma única execução por modelo, sobre uma única partição cronológica.
+Esta é a mesma prática que apontamos como limitação em \cite{ahsan2025}, e o
+critério deve ser aplicado igualmente a nós. A dispersão é reportada apenas no
+Protocolo A, com três sementes. Uma avaliação com validação cruzada em blocos
+contíguos, que preserve a ordem temporal, forneceria intervalos de confiança
+para cada modelo e é o próximo passo natural.
+
+\textbf{Tamanho do conjunto de teste.} Com 102 janelas, o conjunto de teste do
+Protocolo B não permite distinguir modelos de alta acurácia entre si, como
+discutido na Seção anterior. Ele sustenta a separação entre o grupo dos
+modelos leves e a arquitetura de referência, mas não uma ordenação interna.
+
+\textbf{Granularidade da tarefa.} A tarefa de três classes do Protocolo B é
+mais simples que a de treze classes do estudo de referência, e nela a acurácia
+satura. A ordenação entre modelos se repete nos recortes de treze classes e de
+carga não vista, mas a fronteira de Pareto propriamente dita foi construída
+sobre o recorte mais simples.
+
+\textbf{Custo de pré-processamento e hardware.} As latências medem apenas a
+inferência do modelo, em máquina de desenvolvimento. A extração dos 42
+atributos e a transformada wavelet da referência ficam de fora, de forma
+simétrica, e nenhuma medição foi feita em hardware embarcado. As afirmações
+sobre viabilidade em borda são, portanto, indicativas e não demonstradas.
+
+\textbf{Ajuste de hiperparâmetros.} Foram mantidos os valores padrão das
+bibliotecas sempre que o ajuste não era objeto de estudo. Isso evita favorecer
+modelos por esforço desigual de otimização, mas também significa que nenhum
+dos modelos, clássico ou profundo, foi levado ao seu melhor desempenho
+possível.
+
+\textbf{Uma única bancada.} Todos os dados provêm de um mesmo motor, com um
+exemplar de rolamento por condição. A generalização para outras máquinas,
+outros rolamentos ou outras condições de instalação não é avaliável com esta
+base, e exigiria validação em um segundo conjunto público.
+
+\textbf{Parâmetros assumidos.} A rotação do eixo, de 1430~rpm, foi inferida a
+partir da alimentação de 50~Hz e do número de polos, por não constar da base.
+O diâmetro das esferas vem de catálogo. A frequência BPFO, e com ela o
+critério de dimensionamento da janela, dependem dessas duas suposições.
+
+% =====================================================================
+\section{Conclusão}
+
+Ao escolher a pesquisa de \cite{ahsan2025} como referência, realizou-se a
+replicação de seu algoritmo. Contudo, identificou-se uma série de lacunas e
+inconsistências, como a divergência entre a descrição textual da rede e seu
+pseudocódigo, além da ausência de dados sobre a dispersão entre execuções, o
+que dificultou a reprodução fiel pretendida pelo autor. Para viabilizar a
+comparação experimental, foram adotados parâmetros complementares que
+preencheram tais lacunas.
+
+Durante a pesquisa, observou-se que algoritmos clássicos de \emph{machine
+learning} demonstraram desempenho superior aos modelos profundos de
+referência, tanto na acurácia preditiva quanto na redução do custo
+computacional, com menor ocupação de memória e menor latência de inferência.
+Tais resultados evidenciam que modelos leves representam alternativas viáveis
+e eficientes para a predição de falhas em rolamentos de motores elétricos de
+indução.
+
+Embora arquiteturas de \emph{deep learning} continuem sendo de interesse em
+cenários específicos, este estudo demonstra que modelos mais leves obtiveram
+excelentes resultados. Isso abre um leque de possibilidades para arquiteturas
+descentralizadas em que a inteligência deixa de depender de servidores
+centrais e passa a operar localmente (\emph{Edge AI}), em dispositivos com
+menor poder computacional. Essa abordagem proporciona vantagens expressivas no
+custo de infraestrutura de TI, na densidade do fluxo de dados e na robustez do
+sistema de comunicação. Ao final deste trabalho, embora não se possa
+generalizar que algoritmos clássicos sejam superiores em todas as aplicações,
+fica claro que algoritmos leves podem ser empregados com sucesso em
+diagnósticos de rolamento.
+
+Outra lacuna abordada neste trabalho foi a definição do tamanho da janela de
+dados de vibração. Observou-se que trabalhos anteriores omitiam o processo de
+escolha desse parâmetro, sugerindo uma seleção arbitrária. Propôs-se,
+portanto, um critério fundamentado nas características cinemáticas do motor e
+na frequência de defeito do rolamento (BPFO). Além disso, a análise de
+sensibilidade mostrou que tanto janelas excessivamente curtas quanto muito
+longas podem comprometer o aprendizado, reforçando a importância de um
+dimensionamento rigoroso para maximizar o desempenho do sistema.
+
+% =====================================================================
+\bibliographystyle{IEEEtran}
+\bibliography{referencias}
+
+\end{document}
