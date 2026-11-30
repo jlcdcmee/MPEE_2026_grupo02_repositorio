@@ -519,8 +519,21 @@ de hiperparâmetros entre os modelos.
 Para avaliar a escolha apresentada na Seção~\ref{sec:janela}, realizamos uma
 varredura com nove tamanhos de janela, entre 80 e 4096 amostras. O intervalo
 inclui os quatro tamanhos empregados em trabalhos anteriores com esta base.
-Em todos os experimentos, mantivemos o mesmo modelo e protocolo, alterando
-somente o comprimento da janela.
+Em todos os pontos mantivemos o protocolo e os modelos fixos, alterando
+somente o comprimento da janela. Os modelos avaliados nesta varredura são o
+Random Forest, o SVM de núcleo RBF e uma CNN 1D reduzida. A escolha de dois
+classificadores baseados em atributos, e não de um só, atende a duas
+exigências distintas. A primeira é de cobertura: a
+Tabela~\ref{tab:pareto} indica o SVM como o modelo de menor custo entre os de
+maior acurácia, de modo que restringir a varredura ao Random Forest deixaria
+sem verificação justamente o ponto mais favorável da fronteira. A segunda é de
+resolução: um experimento cujo objetivo é medir o efeito do comprimento da
+janela requer modelos que não estejam saturados, pois um classificador que
+acerta a totalidade do conjunto não pode indicar variação. Os dois modelos
+baseados em atributos operam com hiperparâmetros fixos ao longo de toda a
+varredura, ainda que o número de janelas de treino varie por mais de uma ordem
+de grandeza, o que mantém a comparação entre tamanhos de janela livre do efeito
+de um reajuste por ponto.
 
 Essa escolha envolve dois efeitos que atuam em sentidos contrários. Janelas
 mais longas abrangem um número maior de impactos associados ao defeito, o que
@@ -537,6 +550,9 @@ com 4096 amostras.
 coluna é uma CNN 1D reduzida, mantida fixa em todos os pontos, e não
 corresponde à CNN 1D compacta da Tabela~\ref{tab:pareto}.}
 \label{tab:varredura}
+% PENDENTE: acrescentar a coluna do SVM (RBF) quando a secao 11 do notebook
+% for executada novamente. O notebook ja calcula e grava essa coluna em
+% sensibilidade_janela.csv; falta transcrever os valores para esta tabela.
 \begin{tabular}{rrrcc}
 \hline
 \makecell{\textbf{Janela}\\\textbf{(amostras)}} & \textbf{Impactos} &
@@ -627,11 +643,11 @@ blocos temporais diferentes. O Protocolo A, por sua vez, utiliza divisão
 aleatória entre treino e validação, sem teste independente. Esse nível de
 exigência é semelhante ao do estudo de referência, que treina um modelo
 específico para cada carga. Para avaliar uma situação mais desafiadora,
-realizamos um experimento em que o classificador é treinado com duas
-condições de carga e testado na terceira, sem que tenha recebido exemplos
-dessa condição durante o treinamento. O objetivo é verificar se o modelo
-consegue reconhecer características do defeito que se mantêm entre diferentes
-cargas, em vez de depender de particularidades de cada gravação.
+realizamos um experimento em que os classificadores são treinados com duas
+condições de carga e testados na terceira, sem que tenham recebido
+exemplos dessa condição durante o treinamento. O objetivo é verificar se os
+modelos conseguem reconhecer características do defeito que se mantêm
+entre diferentes cargas, em vez de depender de particularidades de cada gravação.
 
 Como as gravações de condição saudável não possuem carga elétrica declarada,
 elas permanecem no conjunto de treino em todas as configurações. O teste,
@@ -639,11 +655,20 @@ portanto, considera somente as classes de falha na pista interna e na pista
 externa, tornando a tarefa binária, com nível de acaso de 50\%. Esse tipo de
 avaliação não foi realizado no trabalho de referência.
 
+Os modelos comparados aqui são os mesmos da varredura da
+Seção~\ref{sec:varredura}, pelas mesmas razões: os dois classificadores
+baseados em atributos de melhor posição na fronteira de Pareto e uma CNN 1D
+de custo comparável, que representa a abordagem de aprendizado a partir do
+sinal bruto. A tarefa de carga não vista é a única deste trabalho em que a
+acurácia permanece distante da saturação, o que a torna o cenário mais
+informativo para distinguir os modelos entre si.
+
 \begin{table}[ht]
 \centering
 \caption{Teste de generalização para carga não vista: treino em duas cargas,
 teste na terceira. Duas classes, acaso em 50\%.}
 \label{tab:cargafora}
+% PENDENTE: acrescentar a coluna do SVM (RBF), conforme carga_nao_vista.csv.
 \begin{tabular}{lrcc}
 \hline
 \makecell{\textbf{Carga de}\\\textbf{teste}} &
