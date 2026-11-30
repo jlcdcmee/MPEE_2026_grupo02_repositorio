@@ -92,11 +92,12 @@ accuracy over five contiguous-block cross-validation folds, with minimal
 storage footprints (74.2 KB and 88.1 KB) and inference latencies below 0.7 ms
 per window. In contrast, the baseline CWT-DCNN-LSTM deep model reached
 70.2 $\pm$ 2.1\%, requiring 4.9 MB of storage and 34.54 ms of latency. On the
-harder thirteen-class task, however, the most accurate model is a plain 1D CNN
-rather than a classical one, exceeding the best classical classifier by 0.41
-percentage points at 7.8 times the storage and 33 times the latency. Accuracy
-therefore saturates on this dataset and ceases to separate the leading models,
-leaving computational cost as the discriminating criterion.
+harder thirteen-class task, however, the highest mean accuracy is obtained by a
+plain 1D CNN rather than by a classical model, although the gap is not
+distinguishable from the between-fold dispersion, and it comes at 7.8 times the
+storage and 33 times the latency. Accuracy therefore saturates on this dataset
+and ceases to separate the leading models, leaving computational cost as the
+discriminating criterion.
 Replication of the baseline study identified architectural inconsistencies in
 the original publication and high training instability, yielding a 48.7
 percentage point drop in average accuracy compared to published figures.
@@ -569,8 +570,8 @@ O resultado mais relevante desta tabela é que o modelo de maior acurácia não 
 um classificador clássico. A CNN 1D média, que aprende a representação a partir
 do sinal bruto, atinge 98,7\% e supera o SVM em $+0,41$ ponto percentual, com
 intervalo de confiança de 95\% de $+0,06$ a $+0,77$ pela comparação pareada entre
-dobras. O intervalo exclui o zero, de modo que a diferença é detectável. Ela
-também supera o $k$-NN, em $+1,44$ ponto. Em relação ao Random Forest e ao MLP,
+dobras. O intervalo exclui o zero, mas por margem estreita, o que examinamos
+adiante. Ela também supera o $k$-NN, em $+1,44$ ponto. Em relação ao Random Forest e ao MLP,
 as diferenças de $+0,72$ e $+0,62$ ponto não excluem o zero.
 
 Essa vantagem exige duas ressalvas. A primeira é de magnitude: 0,41 ponto
@@ -583,11 +584,25 @@ não sustenta uma afirmação forte. Tratamos o resultado como indicativo de que
 CNN 1D média é ao menos tão precisa quanto os classificadores clássicos nesta
 tarefa, e não como demonstração de superioridade.
 
+Uma verificação posterior confirmou essa cautela. Reexecutamos a validação
+cruzada com o mesmo código e as mesmas sementes, em uma máquina sem unidade de
+processamento gráfico. Das noventa medições, dezoito mudaram, e todas pertencem
+a modelos implementados em Keras: as dez dobras da arquitetura de referência,
+cinco da CNN 1D compacta e três da CNN 1D média. Nenhuma medição dos
+classificadores do 	exttt{scikit-learn} se alterou. A diferença entre a CNN 1D
+média e o SVM passou a $+0,27$ ponto, com intervalo de $-0,05$ a $+0,60$, que
+já contém o zero. A causa provável é a ordem das reduções em ponto flutuante,
+que difere entre os dois tipos de processador. Registramos o fato por dois
+motivos: ele retira qualquer sustentação à leitura de que a CNN 1D média seja
+superior ao SVM nesta tarefa, e fornece uma medida independente da
+sensibilidade das redes a detalhes de execução, em contraste com os
+classificadores clássicos, que se mostraram reprodutíveis dígito a dígito.
+
 O ponto que interessa à pergunta deste trabalho é o que essa vantagem custa. A
 CNN 1D média ocupa 579,6~KB contra 74,2~KB do SVM e leva 15,93~ms por janela
 contra 0,48~ms, ou seja, \textbf{7,8 vezes mais espaço e 33 vezes mais tempo}
-por um ganho de 0,41 ponto percentual. Quando a acurácia satura, é o custo que
-passa a separar os modelos, e nessa dimensão a distância é de ordem de
+por um ganho inferior a meio ponto percentual. Quando a acurácia satura, é o
+custo que passa a separar os modelos, e nessa dimensão a distância é de ordem de
 grandeza, não de fração de ponto.
 
 Cabe distinguir esse achado do desempenho da arquitetura de referência, que
@@ -1029,10 +1044,11 @@ learning} demonstraram desempenho superior ao modelo profundo de referência
 tanto na acurácia preditiva quanto no custo computacional, com menor ocupação
 de memória e menor latência de inferência. Esse resultado, porém, não se
 estende ao aprendizado profundo em geral. Quando a tarefa exige discriminar
-severidade e carga, uma CNN 1D comum alcança a maior acurácia entre todos os
-modelos avaliados, superando o melhor classificador clássico por 0,41 ponto
-percentual. A contrapartida é um custo 7,8 vezes maior em armazenamento e 33
-vezes maior em latência. O que os resultados evidenciam, portanto, é que a
+severidade e carga, a maior acurácia média é obtida por uma CNN 1D comum, e
+não por um classificador clássico, ainda que a diferença entre as duas não
+seja distinguível da dispersão entre dobras. Essa paridade de acurácia vem
+acompanhada de um custo 7,8 vezes maior em armazenamento e 33 vezes maior em
+latência. O que os resultados evidenciam, portanto, é que a
 acurácia satura nesta base e deixa de ser o critério capaz de separar os
 modelos de topo; o custo computacional passa a sê-lo, e nele a vantagem dos
 modelos leves é de ordem de grandeza.
