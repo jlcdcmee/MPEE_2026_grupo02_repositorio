@@ -41,7 +41,7 @@ Profundo) ao ponto do trabalho onde ela é atendida.
 
 | Exigência | Situação |
 |---|---|
-| Até 8 páginas, modelo SBC ou IEEE | **Pendente** |
+| Até 8 páginas, **sem contar referências e apêndice**, em modelo SBC ou IEEE | **Pendente** — a exclusão é literal na especificação, seção 5: o que conta são as páginas até o fim da conclusão |
 | Título, resumo, introdução, trabalhos relacionados, metodologia, experimentos, resultados e discussão, limitações, conclusão, referências | **Pendente** — o material das seções 1.1, 3, 10, 11 e 11.8 já cobre boa parte do conteúdo |
 | Declaração de contribuições | **Pendente** — modelo em `CONTRIBUICOES.md` |
 | Declaração de uso de IA | **Pendente** — modelo em `DECLARACAO_USO_IA.md` |
@@ -70,7 +70,7 @@ Profundo) ao ponto do trabalho onde ela é atendida.
 ## Resumo do que falta
 
 1. Criar o repositório Git com o nome exigido e subir esta pasta, com os dois integrantes commitando.
-2. Escrever o artigo de até 8 páginas em modelo SBC ou IEEE.
+2. Escrever o artigo de até 8 páginas, sem contar referências e apêndice, em modelo SBC ou IEEE.
 3. Preencher as declarações de contribuições e de uso de IA.
 4. Submeter o preprint e enviar o link ao professor.
 5. Preparar o material da apresentação de 01 ou 03/12.
