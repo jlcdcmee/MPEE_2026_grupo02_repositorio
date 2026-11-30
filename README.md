@@ -29,6 +29,11 @@ verificamos quanto dele é necessário.
 
 ## Como reproduzir
 
+No Windows, o arquivo `preparar_e_rodar.bat` faz tudo: localiza o Python, cria o ambiente
+virtual, instala as bibliotecas, confere os dados e abre o notebook. Basta dar dois cliques.
+
+Nos demais sistemas, ou para fazer à mão:
+
 ```bash
 pip install -r requirements.txt
 python verificar_ambiente.py
