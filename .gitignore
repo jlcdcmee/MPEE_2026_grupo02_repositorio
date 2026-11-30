@@ -18,3 +18,10 @@ Experimento1_Pareto_backup.ipynb
 
 # Versao anterior do artigo, no modelo SBC, substituida por artigo_access/
 artigo/
+
+# MATERIAL INTERNO DA EQUIPE - nao versionar.
+# O roteiro de fala e o guia de estudo sao de uso interno e nao devem
+# ficar num repositorio ao qual o professor tem acesso. A apresentacao
+# em si e entregue pelo canal proprio, com o nome exigido pela
+# especificacao, e nao por este repositorio.
+apresentacao/
