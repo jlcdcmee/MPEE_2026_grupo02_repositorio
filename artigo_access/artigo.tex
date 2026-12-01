@@ -1,14 +1,14 @@
 % =====================================================================
-% ESTUDO DO CUSTO COMPUTACIONAL DE ALGORITMOS DE MACHINE E DEEP LEARNING
-% EM DETECCAO DE FALHAS DE MOTORES
+% COMPUTATIONAL COST OF MACHINE LEARNING AND DEEP LEARNING ALGORITHMS
+% FOR FAULT DETECTION IN ELECTRIC MOTORS
 %
-% Formato IEEE Access. Veja LEIA-ME.txt para as instrucoes de uso.
+% IEEE Access format. See LEIA-ME.txt for usage instructions.
 %
-% O documento compila de duas formas:
-%  (a) Com o ieeeaccess.cls presente na pasta, usa o formato oficial do
-%      IEEE Access. E assim que a versao de submissao deve ser compilada.
-%  (b) Sem ele, cai para IEEEtran (que existe em qualquer distribuicao) e
-%      compila mesmo assim, para que o texto possa ser revisado desde ja.
+% The document compiles in two ways:
+%  (a) With ieeeaccess.cls in the folder, it uses the official IEEE Access
+%      format. This is how the submission version must be compiled.
+%  (b) Without it, it falls back to IEEEtran (available in any
+%      distribution) and still compiles, so the text can be reviewed.
 % =====================================================================
 
 \IfFileExists{ieeeaccess.cls}%
@@ -17,7 +17,7 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[brazil]{babel}
+\usepackage[english]{babel}
 \usepackage[noadjust]{cite}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
@@ -27,7 +27,7 @@
 \usepackage{url}
 \usepackage{xcolor}
 
-% ---- compatibilidade com o IEEEtran, quando o ieeeaccess.cls falta ----
+% ---- compatibility with IEEEtran, when ieeeaccess.cls is missing ----
 \makeatletter
 \@ifundefined{history}{\providecommand{\history}[1]{}}{}
 \@ifundefined{doi}{\providecommand{\doi}[1]{}}{}
@@ -40,35 +40,35 @@
 \@ifundefined{titlepgskip}{\newlength{\titlepgskip}}{}
 \makeatother
 
-% Desenha a figura se o arquivo existir; caso contrario deixa um aviso
-% visivel, para que a falta de uma imagem nao interrompa a compilacao.
+% Draws the figure if the file exists; otherwise leaves a visible warning,
+% so that a missing image does not interrupt compilation.
 \newcommand{\figse}[3]{%
   \IfFileExists{#1}{\includegraphics[width=#2]{#1}}%
    {\fbox{\parbox{0.86\linewidth}{\centering\vspace{1em}%
-    \textbf{FALTA A FIGURA:} \texttt{#1}\\[.3em]
+    \textbf{MISSING FIGURE:} \texttt{#1}\\[.3em]
     \small #3\vspace{1em}}}}}
 
 \begin{document}
 
-\history{Manuscrito em preparação.}
+\history{Manuscript in preparation.}
 \doi{10.1109/ACCESS.2026.DOI}
 
-% Sem \emph no titulo: o estilo do IEEE Access ja aplica a formatacao, e a
-% troca de fonte no meio do titulo atrapalha a extracao de texto do PDF.
-\title{Estudo do custo computacional de algoritmos de machine learning e deep
-learning na detecção de falhas em motores}
+% No \emph in the title: the IEEE Access style already applies the
+% formatting, and switching fonts mid-title hampers PDF text extraction.
+\title{On the computational cost of machine learning and deep learning
+algorithms for fault detection in electric motors}
 
 \author{\uppercase{Wagner dos Santos Farah Junior}\authorrefmark{1},
 \uppercase{Jeniffer Leal Cavalcante de Castro}\authorrefmark{1},
 \uppercase{Tiago Eugenio de Melo}\authorrefmark{2},
 \uppercase{Israel Gondres Torné}\authorrefmark{2}}
 
-\address[1]{PPGEEL -- Programa de Pós-Graduação em Engenharia Elétrica,
-Universidade do Estado do Amazonas, Manaus 69050-020, Brasil}
-\address[2]{Laboratório de Sistemas Embarcados, Universidade do Estado do
-Amazonas, Manaus 69050-020, Brasil}
+\address[1]{PPGEEL -- Graduate Program in Electrical Engineering,
+Universidade do Estado do Amazonas, Manaus 69050-020, Brazil}
+\address[2]{Embedded Systems Laboratory, Universidade do Estado do
+Amazonas, Manaus 69050-020, Brazil}
 
-\corresp{Autor correspondente: W. Farah (e-mail: wdsfj.mee26@uea.edu.br).}
+\corresp{Corresponding author: W. Farah (e-mail: wdsfj.mee26@uea.edu.br).}
 
 \begin{abstract}
 Although machine learning and deep learning are extensively applied for
@@ -118,992 +118,976 @@ maintenance, vibration analysis.
 \maketitle
 
 % =====================================================================
-\section{Introdução}
+\section{Introduction}
 
-Com o advento da 4ª Revolução Industrial, os motores elétricos de indução
-tornaram-se equipamentos essenciais para as empresas, dada a sua
-aplicabilidade em diversos cenários, como sistemas de esteiras
-transportadoras, elevadores, unidades de tratamento de ar industriais e
-robôs. Sua utilização está diretamente relacionada ao aumento da
-produtividade e à otimização de processos. Contudo, apesar de sua robustez e
-confiabilidade em ambientes adversos, esses motores estão sujeitos a
-desgastes e falhas decorrentes de diversos fatores, que vão desde o uso
-inadequado do equipamento até a degradação natural de seus componentes ao
-longo do tempo \cite{marques2019importancia}.
+With the arrival of the fourth industrial revolution, electric induction
+motors became essential equipment for industry, given their applicability in
+a wide range of settings such as conveyor systems, elevators, industrial air
+handling units, and robots. Their use is directly related to higher
+productivity and to process optimization. Despite their robustness and
+reliability in harsh environments, however, these motors are subject to wear
+and failure arising from several factors, ranging from improper operation to
+the natural degradation of their components over time
+\cite{marques2019importancia}.
 
-Para minimizar o impacto de falhas em equipamentos, foram desenvolvidas
-metodologias de manutenção, entre as quais se destacam a preventiva e a
-preditiva \cite{goulartreduccao}. A manutenção preventiva baseia-se em um
-cronograma que estabelece paradas estratégicas e periódicas dos equipamentos,
-permitindo que um técnico especializado analise seu funcionamento, avalie
-seus componentes e realize os reparos necessários. Essa abordagem pode
-reduzir significativamente o tempo de inatividade não planejado; contudo,
-torna-se uma alternativa onerosa devido à necessidade de mão de obra
-especializada. Além disso, não garante cobertura completa contra falhas, uma
-vez que estas podem ocorrer fora dos períodos estabelecidos no cronograma de
-manutenção \cite{gupta2025embedded}.
+To reduce the impact of equipment failure, maintenance methodologies were
+developed, among which preventive and predictive maintenance stand out
+\cite{goulartreduccao}. Preventive maintenance relies on a schedule of
+strategic and periodic shutdowns, allowing a trained technician to inspect
+the equipment, assess its components, and perform the necessary repairs. This
+approach can substantially reduce unplanned downtime, but it is costly
+because it requires specialized labour. It also fails to guarantee full
+coverage against failure, since faults may occur outside the periods set in
+the maintenance schedule \cite{gupta2025embedded}.
 
-Para superar essas limitações, surgiu o conceito de manutenção preditiva.
-Essa metodologia concentra-se na análise de dados obtidos de equipamentos
-para determinar se eles estão operando corretamente ou apresentando sinais de
-falha. Dependendo da arquitetura do sistema, é possível até mesmo identificar
-o tipo específico de falha que afeta o equipamento e informar o técnico a
-respeito. Sua principal vantagem é a detecção de falhas em tempo real,
-permitindo que o equipamento seja analisado sob condições reais de operação.
-No entanto, sua implementação é mais complexa do que a da manutenção
-preventiva \cite{gupta2025embedded}.
+Predictive maintenance emerged to overcome these limitations. This
+methodology focuses on analysing data collected from the equipment in order
+to determine whether it is operating correctly or showing signs of failure.
+Depending on the architecture of the system, it is even possible to identify
+the specific type of fault affecting the equipment and to inform the
+technician accordingly. Its main advantage is the detection of faults in real
+time, which allows the equipment to be analysed under actual operating
+conditions. Its implementation, however, is more complex than that of
+preventive maintenance \cite{gupta2025embedded}.
 
-Nesse contexto, diversos estudos voltados ao desenvolvimento de algoritmos de
-aprendizado de máquina e dispositivos de IoT foram realizados para viabilizar
-a implementação de sistemas de manutenção preditiva.
+In this context, several studies on machine learning algorithms and IoT
+devices have been carried out to make predictive maintenance systems
+feasible.
 
-Diversos trabalhos apresentam uma arquitetura em que um dispositivo de borda
-é responsável por coletar dados de equipamentos por meio de sensores e
-transmitir essas informações para um serviço em nuvem, onde está hospedado um
-modelo de inteligência artificial especializado em diagnóstico de falhas
-\cite{yahyati2025systematic}. No entanto, há poucos estudos que apresentam o
-custo computacional de treinamento, de inferência e de infraestrutura
-necessário para viabilizar a implementação desses sistemas em campo.
+Many of these works present an architecture in which an edge device collects
+data from the equipment through sensors and transmits it to a cloud service
+hosting an artificial intelligence model specialized in fault diagnosis
+\cite{yahyati2025systematic}. Few studies, however, report the computational
+cost of training, of inference, and of the infrastructure required to deploy
+such systems in the field.
 
-Este estudo realiza uma comparação entre a acurácia e a precisão de
-algoritmos de \emph{machine learning} e \emph{deep learning} e seus
-respectivos custos computacionais, durante o treinamento e nas inferências
-realizadas após a geração do modelo treinado, levando em consideração o tempo
-e o tamanho do modelo.
+This study compares the accuracy and precision of machine learning and deep
+learning algorithms against their computational cost, both during training
+and at inference time after the trained model has been generated, taking into
+account inference time and model size.
 
 % =====================================================================
-\section{Trabalhos relacionados}
+\section{Related work}
 
-\subsection{Levantamento dos estudos que utilizam a base}
+\subsection{Survey of the studies that use the dataset}
 
-A base de \cite{kumar2022} acumula 53 citações registradas até 17 de novembro
-de 2026. Entre elas identificamos sete que utilizam a base como fonte de
-dados e uma oitava, disponível somente mediante assinatura, que não pôde ser
-confirmada. As demais não foram classificadas individualmente, de modo que
-sete deve ser lido como um limite inferior. O repositório que acompanha este
-artigo traz a lista das 53 citações, com veículo e DOI, e a classificação
-dessas oito.
+The dataset of \cite{kumar2022} has accumulated 53 citations recorded up to
+17 November 2026. Among them we identified seven that use the dataset as a
+data source and an eighth, available only under subscription, that could not
+be confirmed. The remaining citations were not classified individually, so
+seven should be read as a lower bound. The repository accompanying this
+article provides the list of the 53 citations, with venue and DOI, and the
+classification of those eight.
 
-Dos sete trabalhos, quatro realizam classificação a partir de janelas do
-sinal, abordagem diretamente comparável à adotada aqui. Entre eles,
-\cite{ahsan2025} propõem uma arquitetura CWT-DCNN-LSTM que utiliza janelas de
-80 amostras de um único eixo, considerando 13 classes por condição de carga.
-Os autores relatam acurácias de validação entre 95,1\% e 97,5\%. Esse
-trabalho foi adotado como principal referência por apresentar o protocolo
-experimental mais completo entre os estudos que utilizam a base.
+Of the seven works, four perform classification from signal windows, an
+approach directly comparable to the one adopted here. Among them,
+\cite{ahsan2025} propose a CWT-DCNN-LSTM architecture that uses windows of
+80 samples from a single axis, considering 13 classes per load condition. The
+authors report validation accuracies between 95.1\% and 97.5\%. That work was
+adopted as our main reference because it presents the most complete
+experimental protocol among the studies that use the dataset.
 
-\cite{mu2025} empregam STFT e três ramos ResNet18, cujas saídas são
-combinadas por um mecanismo de atenção. Nesse caso, são utilizadas janelas de
-1000 pontos, mantendo-se o mesmo conjunto de 13 classes por condição de
-carga. Já \cite{zhu2025} combinam CWT e atenção multifluxo para analisar os
-três eixos em um cenário de poucas amostras, com janelas deslizantes de 512
-pontos, sete classes e apenas a condição de carga de 100~W. Por sua vez,
-\cite{sia2026} apresentam a rede DPTRCNN, utilizando janelas de 2560 pontos,
-exclusivamente o eixo Y e a carga de 100~W.
+\cite{mu2025} employ STFT and three ResNet18 branches whose outputs are
+combined by an attention mechanism. Windows of 1000 points are used, keeping
+the same set of 13 classes per load condition. \cite{zhu2025} combine CWT and
+multi-stream attention to analyse the three axes in a few-sample scenario,
+with sliding windows of 512 points, seven classes, and only the 100~W load
+condition. \cite{sia2026} present the DPTRCNN network, using windows of 2560
+points, the Y axis alone, and the 100~W load.
 
-Os três trabalhos restantes utilizam a base por caminhos que não permitem
-comparação direta. \cite{kabul2025} aplica a transformada wavelet discreta e
-calcula as entropias de Shannon, Rényi e Tsallis, sem realizar janelamento ou
-empregar um classificador. \cite{dutta2026} tratam o problema como detecção
-de anomalia sobre os três eixos. \cite{wang2025} utilizam a base em um estudo
-de rolamentos de motores de ventiladores de túnel, com predição conjunta
-triaxial e um mecanismo de autocodificador.
+The three remaining works use the dataset in ways that do not allow direct
+comparison. \cite{kabul2025} applies the discrete wavelet transform and
+computes the Shannon, Rényi, and Tsallis entropies, without windowing or a
+classifier. \cite{dutta2026} treat the problem as anomaly detection over the
+three axes. \cite{wang2025} use the dataset in a study of bearings in tunnel
+ventilation fan motors, with joint triaxial prediction and an autoencoder
+mechanism.
 
-\subsection{Critérios para a definição do tamanho da janela}
+\subsection{Criteria for defining the window size}
 
-Os quatro trabalhos comparáveis adotam tamanhos de janela distintos: 80
-amostras em \cite{ahsan2025}, 512 em \cite{zhu2025}, 1000 em \cite{mu2025} e
-2560 em \cite{sia2026}. Neste estudo utilizamos janelas de 1024 amostras. A
-diferença entre os extremos é expressiva: a maior janela contém 32 vezes mais
-amostras que a menor. Apesar dessa variação, nenhum dos quatro estudos
-relaciona a escolha do tamanho da janela às características físicas do
-equipamento, ao modo de operação ou ao fenômeno observado, nem apresenta
-análise de sensibilidade que permita avaliar o efeito dessa decisão.
+The four comparable works adopt different window sizes: 80 samples in
+\cite{ahsan2025}, 512 in \cite{zhu2025}, 1000 in \cite{mu2025}, and 2560 in
+\cite{sia2026}. In this study we use windows of 1024 samples. The gap between
+the extremes is considerable: the largest window holds 32 times more samples
+than the smallest. Despite this variation, none of the four studies relates
+the choice of window size to the physical characteristics of the equipment,
+to the operating mode, or to the observed phenomenon, nor does any present a
+sensitivity analysis that would allow the effect of this decision to be
+assessed.
 
-\subsection{Avaliação do custo computacional}
+\subsection{Evaluation of computational cost}
 
-Embora diversos trabalhos mencionem a importância da eficiência
-computacional, nenhum apresenta medidas que permitam avaliar o custo dos
-modelos propostos ou métricas que tornem esse custo aferível.
+Although several works mention the importance of computational efficiency,
+none reports measurements that would allow the cost of the proposed models to
+be assessed, or metrics that would make that cost verifiable.
 
-Em \cite{mu2025}, a preocupação com a eficiência aparece de forma recorrente.
-Os autores descrevem sua abordagem como leve em oito passagens do texto,
-destacam a possibilidade de implantação em sistemas embarcados e aplicações
-em tempo real e apontam a elevada quantidade de parâmetros como uma limitação
-de trabalhos anteriores. Apesar disso, não informam a quantidade de
-parâmetros de sua própria arquitetura, o tamanho do modelo, o número de
-operações ou a latência de inferência. O único resultado quantitativo
-relativo apresentado é um ganho de 2,75\% na acurácia em relação à melhor
-linha de base.
+In \cite{mu2025}, the concern with efficiency appears repeatedly. The authors
+describe their approach as lightweight in eight passages of the text,
+highlight the possibility of deployment on embedded systems and in real-time
+applications, and point to the large number of parameters as a limitation of
+earlier work. They do not report, however, the parameter count of their own
+architecture, the model size, the number of operations, or the inference
+latency. The only relative quantitative result presented is a 2.75\% accuracy
+gain over the best baseline.
 
-De maneira semelhante, \cite{zhu2025} reduzem as imagens de entrada para
-$3\times64\times64$ com o objetivo declarado de diminuir o custo
-computacional, mas não apresentam métricas que quantifiquem essa redução.
-\cite{ahsan2025}, por sua vez, também não reportam medidas de custo
-computacional.
+Similarly, \cite{zhu2025} reduce the input images to $3\times64\times64$ with
+the declared goal of lowering computational cost, but present no metrics that
+quantify that reduction. \cite{ahsan2025}, in turn, also report no measures of
+computational cost.
 
-Assim, embora a economia computacional seja uma motivação explícita dos
-trabalhos mais próximos, ela não é acompanhada de avaliação quantitativa.
-Essa ausência de medidas constitui a lacuna que buscamos abordar neste
-trabalho.
+Computational economy is therefore an explicit motivation of the closest
+works, and it is not accompanied by quantitative evaluation. This absence of
+measurements is the gap this work sets out to address.
 
 % =====================================================================
-\section{Materiais e métodos}
+\section{Materials and methods}
 
-\subsection{Base de dados}
+\subsection{Dataset}
 
-Utilizamos a base de \cite{kumar2022}, disponibilizada sob a licença CC BY
-4.0. O conjunto reúne 38 gravações obtidas com um acelerômetro MEMS triaxial
-ADXL355, instalado em um motor de indução trifásico acoplado por correia a um
-gerador de carga variável. Os sinais foram amostrados a 10~kHz, totalizando
-5.033.418 leituras, equivalentes a 503,3 segundos de gravação. O rolamento
-utilizado é o 6204-2Z/C3. As condições experimentais incluem o rolamento
-saudável, com e sem polia, e falhas nas pistas interna e externa em seis
-níveis de severidade, de 0,7 a 1,7~mm, sob cargas de 100, 200 e 300~W.
+We use the dataset of \cite{kumar2022}, released under the CC BY 4.0
+licence. It gathers 38 recordings obtained with an ADXL355 triaxial MEMS
+accelerometer installed on a three-phase induction motor belt-coupled to a
+variable load generator. The signals were sampled at 10~kHz, totalling
+5,033,418 readings, equivalent to 503.3 seconds of recording. The bearing
+used is the 6204-2Z/C3. The experimental conditions include the healthy
+bearing, with and without a pulley, and inner and outer race faults at six
+severity levels, from 0.7 to 1.7~mm, under loads of 100, 200, and 300~W.
 
-Os 38 arquivos CSV foram convertidos para um único arquivo NumPy comprimido,
-mantendo uma matriz $(n_{\text{leituras}},3)$ para cada gravação. Preservamos
-os valores de aceleração e descartamos somente a coluna de \emph{timestamp},
-cuja resolução de 1 segundo não oferece informação temporal útil para sinais
-amostrados a 10~kHz. Cada gravação permanece separada, pois concatenar os
-arquivos introduziria transições artificiais no sinal. Os rótulos foram
-extraídos dos nomes dos arquivos e armazenados em um catálogo independente.
+The 38 CSV files were converted into a single compressed NumPy file, keeping
+an $(n_{\text{readings}},3)$ matrix for each recording. We preserved the
+acceleration values and discarded only the \emph{timestamp} column, whose
+1-second resolution carries no useful temporal information for signals
+sampled at 10~kHz. Each recording is kept separate, since concatenating the
+files would introduce artificial transitions into the signal. The labels were
+extracted from the file names and stored in a separate catalogue.
 
-\subsection{Dimensionamento do tamanho das janelas}
+\subsection{Sizing of the analysis window}
 \label{sec:janela}
 
-Uma falha localizada na pista do rolamento gera impactos periódicos à medida
-que as esferas passam pela região danificada. Para a pista externa, a
-frequência de passagem das esferas é dada por
+A localized fault on the bearing race produces periodic impacts as the balls
+pass over the damaged region. For the outer race, the ball pass frequency is
+given by
 
 \begin{equation}
 \text{BPFO} = \frac{n}{2}\left(1 - \frac{d}{D}\cos\varphi\right) f_r ,
 \end{equation}
 
-em que $n=8$ é o número de esferas, $d=7{,}94$~mm é o diâmetro de cada
-esfera, $D=33{,}5$~mm é o diâmetro primitivo e $\varphi=0$ é o ângulo de
-contato, considerando um rolamento radial de esferas. Adotamos uma frequência
-de rotação $f_r=23{,}8$~Hz, correspondente a 1430~rpm, valor compatível com
-um motor de quatro polos alimentado por uma rede de 50~Hz e com escorregamento
-típico. Com esses parâmetros, obtemos BPFO $=72{,}7$~Hz, o que corresponde a
-um impacto a cada 13,7~ms.
+where $n=8$ is the number of balls, $d=7.94$~mm is the diameter of each ball,
+$D=33.5$~mm is the pitch diameter, and $\varphi=0$ is the contact angle, for
+a radial ball bearing. We adopt a shaft frequency $f_r=23.8$~Hz,
+corresponding to 1430~rpm, a value consistent with a four-pole motor supplied
+by a 50~Hz grid and with typical slip. With these parameters we obtain
+BPFO $=72.7$~Hz, which corresponds to one impact every 13.7~ms.
 
-Para definir o tamanho da janela, estabelecemos que ela deveria conter
-\textbf{ao menos cinco impactos} da pista externa. A intenção é permitir que
-o modelo observe a periodicidade característica da falha, em vez de depender
-de um transiente isolado. Utilizamos a pista externa como referência porque
-sua frequência de defeito é a menor entre as duas pistas. Assim, uma janela
-que atende a esse critério também comporta o número mínimo de impactos da
-pista interna.
+To define the window size, we established that it should contain
+\textbf{at least five impacts} of the outer race. The intent is to let the
+model observe the periodicity that characterizes the fault, rather than rely
+on an isolated transient. We use the outer race as the reference because its
+fault frequency is the lower of the two races. A window that meets this
+criterion therefore also holds the minimum number of inner race impacts.
 
-A escolha foi de 1024 amostras por janela, equivalentes a 102,4~ms. Nesse
-intervalo, são esperados aproximadamente 7,5 impactos da pista externa e 12,1
-da pista interna. Esse tamanho é mantido ao longo do trabalho, e sua
-adequação é examinada empiricamente na Seção~\ref{sec:varredura}. Para
-comparação, a janela de 80 amostras utilizada por \cite{ahsan2025} tem
-duração inferior ao intervalo entre dois impactos consecutivos da pista
-externa.
+The choice was 1024 samples per window, equivalent to 102.4~ms. In that
+interval, roughly 7.5 outer race impacts and 12.1 inner race impacts are
+expected. This size is kept throughout the work, and its adequacy is examined
+empirically in Section~\ref{sec:varredura}. For comparison, the 80-sample
+window used by \cite{ahsan2025} is shorter than the interval between two
+consecutive outer race impacts.
 
-\subsection{Divisão sem vazamento}
+\subsection{Leakage-free data splitting}
 \label{sec:divisao}
 
-Janelas extraídas de posições próximas em uma mesma gravação tendem a
-apresentar sinais muito semelhantes. Quando a divisão entre treino e teste é
-feita aleatoriamente sobre essas janelas, segmentos vizinhos podem acabar em
-conjuntos diferentes. Nesse caso, a acurácia obtida pode refletir a
-semelhança entre os exemplos, e não necessariamente a capacidade do modelo de
-generalizar.
+Windows taken from nearby positions within the same recording tend to carry
+very similar signals. When the split between training and test is drawn at
+random over those windows, neighbouring segments may end up in different
+sets. The resulting accuracy may then reflect the similarity between examples
+rather than the ability of the model to generalize.
 
-Para reduzir esse problema, adotamos os seguintes cuidados:
+To reduce this problem, we adopted the following measures:
 
 \begin{itemize}
-\item \textbf{Corte cronológico dentro de cada gravação.} Cada gravação é
-dividida em três blocos consecutivos, respeitando a ordem temporal original:
-70\% para treino, 15\% para validação e 15\% para teste. As janelas são
-extraídas separadamente de cada bloco, sem atravessar as fronteiras entre as
-partições.
+\item \textbf{Chronological split within each recording.} Each recording is
+divided into three consecutive blocks, respecting the original temporal
+order: 70\% for training, 15\% for validation, and 15\% for test. Windows are
+extracted separately from each block, without crossing the boundaries between
+partitions.
 
-\item \textbf{Sobreposição apenas no treino.} Nos conjuntos de validação e
-teste, utilizamos janelas disjuntas, com passo igual ao próprio tamanho da
-janela. No treino, o passo corresponde à metade desse tamanho, produzindo
-50\% de sobreposição e aproximadamente dobrando a quantidade de exemplos
-disponíveis. Essa sobreposição funciona como técnica de aumento de dados.
-Como as partições ocupam intervalos temporais distintos e nenhuma janela
-ultrapassa seus limites, as leituras utilizadas no treino não reaparecem na
-validação ou no teste.
+\item \textbf{Overlap in the training set only.} In the validation and test
+sets we use disjoint windows, with a stride equal to the window size itself.
+In training, the stride is half that size, producing 50\% overlap and roughly
+doubling the number of available examples. This overlap acts as data
+augmentation. Because the partitions occupy distinct time intervals and no
+window crosses their limits, the readings used in training do not reappear in
+validation or test.
 
-\item \textbf{Classes equilibradas por subamostragem.} Em cada partição,
-reduzimos todas as classes ao tamanho da menos numerosa. Com isso, evitamos
-que a distribuição desigual das classes favoreça a acurácia e fazemos com que
-o desempenho de um classificador que sempre prevê a classe majoritária
-corresponda ao nível do acaso.
+\item \textbf{Balanced classes by subsampling.} Within each partition, we
+reduce every class to the size of the smallest one. This prevents an uneven
+class distribution from inflating accuracy and makes the performance of a
+classifier that always predicts the majority class match the chance level.
 \end{itemize}
 
-Esse procedimento representa uma diferença importante em relação aos
-protocolos encontrados na literatura. Nenhum dos quatro trabalhos que
-realizam classificação por janelas descreve uma divisão cronológica dos
-dados. \cite{zhu2025} utilizam explicitamente janelas deslizantes sobrepostas
-para ampliar o volume de dados dessa base. Já \cite{sia2026} selecionam
-segmentos sobrepostos de maneira alternada, fazendo com que segmentos
-destinados ao teste compartilhem leituras com segmentos vizinhos utilizados
-no treino.
+This procedure is an important difference with respect to the protocols found
+in the literature. None of the four works that classify from windows
+describes a chronological split of the data. \cite{zhu2025} explicitly use
+overlapping sliding windows to enlarge the volume of data from this dataset.
+\cite{sia2026} select overlapping segments in alternating fashion, so that
+segments assigned to the test set share readings with neighbouring segments
+used in training.
 
-\subsection{Atributos e modelos}
+\subsection{Features and models}
 
-Nos modelos clássicos, representamos cada janela por 14 atributos extraídos
-de cada eixo do acelerômetro, totalizando 42 atributos. Desse conjunto, dez
-correspondem a estatísticas calculadas no domínio do tempo, incluindo valor
-eficaz, curtose, assimetria, fator de crista e fator de forma. Os outros
-quatro representam a energia distribuída em diferentes faixas de frequência.
+For the classical models, each window is represented by 14 features extracted
+from each axis of the accelerometer, totalling 42 features. Ten of them are
+statistics computed in the time domain, including root mean square, kurtosis,
+skewness, crest factor, and shape factor. The other four represent the energy
+distributed across different frequency bands.
 
-Comparamos cinco algoritmos clássicos: árvore de decisão, $k$ vizinhos mais
-próximos, SVM com núcleo RBF, floresta aleatória e perceptron multicamadas.
-Também avaliamos duas redes convolucionais 1D de diferentes portes, que
-recebem diretamente o sinal de aceleração, além da arquitetura CWT-DCNN-LSTM
-proposta por \cite{ahsan2025}, utilizada como referência. Incluímos ainda um
-classificador que sempre prevê a classe majoritária, para estabelecer um
-desempenho de base.
+We compare five classical algorithms: decision tree, $k$ nearest neighbours,
+SVM with an RBF kernel, random forest, and multilayer perceptron. We also
+evaluate two 1D convolutional networks of different sizes, which take the
+acceleration signal directly, as well as the CWT-DCNN-LSTM architecture
+proposed by \cite{ahsan2025}, used as the reference. We further include a
+classifier that always predicts the majority class, to establish a floor.
 
-\subsection{Metodologia de avaliação do custo computacional}
+\subsection{Methodology for evaluating computational cost}
 
-A avaliação considera tanto o desempenho preditivo quanto o custo
-computacional de cada modelo. No conjunto de teste, registramos acurácia, F1
-macro e acurácia balanceada. Também medimos o tamanho do modelo serializado,
-em KB, o número de parâmetros, o tempo de treinamento e a latência média de
-inferência por janela.
+The evaluation considers both the predictive performance and the
+computational cost of each model. On the test set we record accuracy, macro
+F1, and balanced accuracy. We also measure the size of the serialized model,
+in KB, the number of parameters, the training time, and the mean inference
+latency per window.
 
-A latência é medida sobre o conjunto de teste, após o descarte das primeiras
-execuções, utilizadas para aquecimento. No caso da arquitetura de referência,
-o tempo necessário para calcular a transformada wavelet não é contabilizado
-na latência. Essa diferença favorece a arquitetura de referência na
-comparação de custo computacional e deve ser considerada na interpretação dos
-resultados.
+Latency is measured over the test set, after discarding the first runs, which
+serve as warm-up. For the reference architecture, the time needed to compute
+the wavelet transform is not counted in the latency. This difference favours
+the reference architecture in the comparison of computational cost and must
+be taken into account when interpreting the results.
 
-\subsection{Definição dos protocolos de avaliação experimental}
+\subsection{Definition of the experimental evaluation protocols}
 
-Adotamos dois protocolos de avaliação, com objetivos diferentes. O primeiro
-permite comparar os resultados com os valores publicados na literatura. O
-segundo utiliza uma separação temporal mais rigorosa e fornece a base para as
-conclusões deste trabalho.
+We adopt two evaluation protocols with different purposes. The first allows
+the results to be compared with the values published in the literature. The
+second uses a stricter temporal separation and provides the basis for the
+conclusions of this work.
 
-\subsubsection{Protocolo A: replicação do estudo de referência}
+\subsubsection{Protocol A: replication of the reference study}
 
-O Protocolo A tem como objetivo reproduzir, de forma aproximada, as condições
-experimentais descritas por \cite{ahsan2025}. Para isso, são consideradas 13
-classes de uma única condição de carga, utilizando janelas de 80 amostras. Os
-dados são divididos aleatoriamente em 80\% para treinamento e 20\% para
-validação, sem a utilização de um conjunto de teste independente. Esse
-protocolo é empregado exclusivamente para comparar os resultados obtidos com
-aqueles apresentados no estudo de referência.
+Protocol A aims to reproduce, approximately, the experimental conditions
+described by \cite{ahsan2025}. It therefore considers 13 classes from a
+single load condition, using windows of 80 samples. The data are split at
+random into 80\% for training and 20\% for validation, with no independent
+test set. This protocol is used solely to compare our results with those
+presented in the reference study.
 
-\subsubsection{Protocolo B: avaliação experimental dos modelos}
+\subsubsection{Protocol B: experimental evaluation of the models}
 
-O Protocolo B é destinado à avaliação comparativa dos modelos, considerando
-tanto o desempenho de classificação quanto o custo computacional. Nesse
-protocolo, os dados são divididos cronologicamente em três conjuntos
-independentes, destinados ao treinamento, à validação e ao teste.
+Protocol B is intended for the comparative evaluation of the models,
+considering both classification performance and computational cost. Here the
+data are split chronologically into three independent sets, for training,
+validation, and test.
 
-São utilizadas janelas de 1024 amostras, cujo dimensionamento é fundamentado
-nos critérios apresentados na Seção~\ref{sec:janela}. As métricas de
-desempenho são calculadas sobre o conjunto de teste, e os resultados obtidos
-constituem a base das análises e conclusões deste trabalho.
+Windows of 1024 samples are used, sized according to the criteria presented
+in Section~\ref{sec:janela}. Performance metrics are computed on the test
+set, and the results obtained form the basis of the analyses and conclusions
+of this work.
 
-O Protocolo B distingue três classes (rolamento saudável, falha na pista
-interna e falha na pista externa), enquanto o estudo de referência distingue
-treze, separando também os seis níveis de severidade. Essa diferença precisa
-ser declarada de forma explícita, porque a tarefa de três classes é mais
-simples e, portanto, mais favorável a qualquer classificador. A escolha
-responde ao objetivo deste trabalho, que é a comparação de custo entre modelos
-sob um protocolo livre de vazamento, e não a maximização de acurácia em uma
-tarefa de granularidade fina. Ainda assim, a comparação entre modelos no
-recorte de treze classes está disponível no Protocolo A
-(Tabela~\ref{tab:protoA}), em que o SVM supera a arquitetura de referência por
-17,8 pontos percentuais, e no experimento de carga não vista
-(Tabela~\ref{tab:cargafora}). A conclusão sobre a ordenação entre os modelos é
-a mesma nos três cenários, o que reduz, mas não elimina, a dependência do
-recorte adotado.
+Protocol B distinguishes three classes (healthy bearing, inner race fault,
+and outer race fault), whereas the reference study distinguishes thirteen,
+separating also the six severity levels. This difference must be stated
+explicitly, because the three-class task is simpler and therefore more
+favourable to any classifier. The choice follows the objective of this work,
+which is the comparison of cost between models under a leakage-free protocol,
+and not the maximization of accuracy on a fine-grained task. The comparison
+between models on the thirteen-class split is nonetheless available in
+Protocol A (Table~\ref{tab:protoA}), where the SVM exceeds the reference
+architecture by 17.8 percentage points, and in the unseen-load experiment
+(Table~\ref{tab:cargafora}). The conclusion about the ordering of the models
+is the same in the three scenarios, which reduces, but does not eliminate,
+the dependence on the chosen split.
 
-Para garantir a reprodutibilidade dos experimentos, todas as sementes
-aleatórias são fixadas. As versões das bibliotecas, as informações de
-hardware e os tempos de execução também são registrados automaticamente junto
-aos resultados.
+To ensure the reproducibility of the experiments, all random seeds are fixed.
+Library versions, hardware information, and execution times are also recorded
+automatically alongside the results.
 
 % =====================================================================
-\section{Resultados e discussão}
+\section{Results and discussion}
 
-\subsection{Fronteira de Pareto entre acurácia e custo}
+\subsection{Pareto frontier between accuracy and cost}
 
-% table* ocupa a largura das duas colunas. Com 6 colunas, esta tabela nao
-% cabe em uma coluna so do formato do IEEE Access.
+% table* spans both columns. With 6 columns, this table does not fit in a
+% single column of the IEEE Access format.
 \begin{table*}[!t]
 \centering
-\caption{Desempenho e custo computacional no Protocolo B, três classes.}
+\caption{Performance and computational cost under Protocol B, three classes.}
 \label{tab:pareto}
 \begin{tabular}{lccccc}
 \hline
-\textbf{Modelo} & \textbf{Acurácia (\%)} & \textbf{F1 macro (\%)} &
-\textbf{Tamanho (KB)} & \textbf{Parâmetros} & \textbf{Latência (ms)} \\
+\textbf{Model} & \textbf{Accuracy (\%)} & \textbf{Macro F1 (\%)} &
+\textbf{Size (KB)} & \textbf{Parameters} & \textbf{Latency (ms)} \\
 \hline
-$k$-NN           & 98,8 $\pm$ 2,3 & 98,8 $\pm$ 2,3 & 166,6   & ---     & 0,98 \\
-Random Forest    & 98,2 $\pm$ 2,5 & 98,2 $\pm$ 2,5 & 624,2   & 6.892   & 33,08 \\
-SVM (RBF)        & 98,1 $\pm$ 2,5 & 98,1 $\pm$ 2,6 & 74,2    & ---     & \textbf{0,48} \\
-MLP              & 97,3 $\pm$ 3,3 & 97,3 $\pm$ 3,3 & 88,1    & 4.832   & 0,64 \\
-CNN 1D compacta  & 97,0 $\pm$ 1,3 & 97,0 $\pm$ 1,3 & 94,3    & 3.107   & 14,57 \\
-CNN 1D média     & 96,4 $\pm$ 2,2 & 96,4 $\pm$ 2,2 & 579,6   & 44.675  & 15,93 \\
-Árvore           & 87,4 $\pm$ 1,2 & 87,4 $\pm$ 1,2 & \textbf{1,9} & --- & 0,16 \\
-CWT-DCNN-LSTM    & 70,2 $\pm$ 2,1 & 66,1 $\pm$ 3,8 & 4.907,1 & 411.435 & 34,54 \\
+$k$-NN           & 98.8 $\pm$ 2.3 & 98.8 $\pm$ 2.3 & 166.6   & ---     & 0.98 \\
+Random forest    & 98.2 $\pm$ 2.5 & 98.2 $\pm$ 2.5 & 624.2   & 6,892   & 33.08 \\
+SVM (RBF)        & 98.1 $\pm$ 2.5 & 98.1 $\pm$ 2.6 & 74.2    & ---     & \textbf{0.48} \\
+MLP              & 97.3 $\pm$ 3.3 & 97.3 $\pm$ 3.3 & 88.1    & 4,832   & 0.64 \\
+Compact 1D CNN   & 97.0 $\pm$ 1.3 & 97.0 $\pm$ 1.3 & 94.3    & 3,107   & 14.57 \\
+Medium 1D CNN    & 96.4 $\pm$ 2.2 & 96.4 $\pm$ 2.2 & 579.6   & 44,675  & 15.93 \\
+Decision tree    & 87.4 $\pm$ 1.2 & 87.4 $\pm$ 1.2 & \textbf{1.9} & --- & 0.16 \\
+CWT-DCNN-LSTM    & 70.2 $\pm$ 2.1 & 66.1 $\pm$ 3.8 & 4,907.1 & 411,435 & 34.54 \\
 \hline
-Classe majoritária & 33,3 $\pm$ 0,0 & 16,7 $\pm$ 0,0 & 0,5 & --- & 0,03 \\
+Majority class   & 33.3 $\pm$ 0.0 & 16.7 $\pm$ 0.0 & 0.5 & --- & 0.03 \\
 \hline
 \end{tabular}
 \end{table*}
 
-A Tabela~\ref{tab:pareto} reúne acurácia e custo de cada modelo. A acurácia
-e o F1 macro são a média das cinco dobras, seguidas do desvio padrão entre
-elas; as colunas de custo não variam com a dobra, porque a arquitetura é fixa.
+Table~\ref{tab:pareto} brings together the accuracy and the cost of each
+model. Accuracy and macro F1 are the mean over the five folds, followed by
+the standard deviation between them; the cost columns do not vary with the
+fold, because the architecture is fixed.
 
-Os resultados mostram uma relação inversa à que se poderia esperar entre
-complexidade e desempenho. Entre os modelos treinados, a arquitetura de
-referência apresenta a menor acurácia, desconsiderando apenas o classificador
-de piso, e também o maior custo de armazenamento e a maior latência de
-inferência. Em comparação com o SVM de núcleo RBF, treinado sobre os 42
-atributos, a arquitetura de referência ocupa \textbf{66 vezes mais espaço} em
-disco e leva \textbf{72 vezes mais tempo} para classificar cada janela,
-embora sua acurácia seja 27,9 pontos percentuais inferior. Essa diferença de
-custo é ainda conservadora, pois o tempo informado para a referência não
-inclui a transformada wavelet realizada antes da inferência. A
-Figura~\ref{fig:pareto} apresenta esses valores em escala logarítmica, com
-barras verticais de desvio padrão entre dobras: a arquitetura de referência,
-em vermelho, ocupa o canto oposto ao desejável.
+The results show the inverse of the relation one might expect between
+complexity and performance. Among the trained models, the reference
+architecture has the lowest accuracy, leaving aside only the floor
+classifier, and also the largest storage cost and the highest inference
+latency. Compared with the RBF-kernel SVM trained on the 42 features, the
+reference architecture occupies \textbf{66 times more space} on disk and
+takes \textbf{72 times longer} to classify each window, while its accuracy is
+27.9 percentage points lower. This cost difference is still conservative,
+since the time reported for the reference does not include the wavelet
+transform performed before inference. Figure~\ref{fig:pareto} presents these
+values on a logarithmic scale, with vertical bars for the standard deviation
+between folds: the reference architecture, in red, occupies the corner
+opposite to the desirable one.
 
-Os seis modelos de melhor desempenho ficam entre 96,4\% e 98,8\%. A amplitude
-dessa faixa, de 2,4 pontos percentuais, é da mesma ordem do desvio padrão
-entre dobras de cada um deles, que vai de 1,3 a 3,3 pontos. Como as dobras
-são as mesmas para todos os modelos, comparamos cada par pela diferença
-observada dobra a dobra, construindo um intervalo de confiança de 95\% para
-essa diferença com quatro graus de liberdade. Nenhum dos pares formados entre
-esses seis modelos produz um intervalo que exclua o zero: o maior deles, entre
-o $k$-NN e a CNN 1D média, é de $+2,4$ pontos com intervalo de $-1,2$ a $+6,0$.
-Na tarefa de três classes esses modelos são, portanto,
-\textbf{indistinguíveis entre si}, e a ordenação da tabela não deve ser lida
-como diferença de desempenho.
+The six best-performing models fall between 96.4\% and 98.8\%. The width of
+that range, 2.4 percentage points, is of the same order as the between-fold
+standard deviation of each of them, which runs from 1.3 to 3.3 points. Since
+the folds are the same for every model, we compare each pair by the
+difference observed fold by fold, building a 95\% confidence interval for
+that difference with four degrees of freedom. No pair formed among these six
+models produces an interval that excludes zero: the largest of them, between
+the $k$-NN and the medium 1D CNN, is $+2.4$ points with an interval from
+$-1.2$ to $+6.0$. On the three-class task these models are therefore
+\textbf{indistinguishable from one another}, and the ordering of the table
+should not be read as a difference in performance.
 
-A separação em relação à arquitetura de referência, por outro lado, é inequívoca.
-O SVM a supera em $+27,9$ pontos, com intervalo de $+25,7$ a $+30,0$, e mesmo a
-CNN 1D compacta, o mais barato dos modelos profundos, a supera em $+26,8$
-pontos. Essas diferenças são cerca de dez vezes maiores que a dispersão
-observada entre dobras.
+The separation with respect to the reference architecture, on the other hand,
+is unambiguous. The SVM exceeds it by $+27.9$ points, with an interval from
+$+25.7$ to $+30.0$, and even the compact 1D CNN, the cheapest of the deep
+models, exceeds it by $+26.8$ points. These differences are about ten times
+larger than the dispersion observed between folds.
 
-Dentro desse grupo indistinguível, o SVM apresentou o menor custo, com 74~KB
-de armazenamento e latência de 0,48~ms. Cada janela corresponde a 102~ms de sinal, de modo que a
-inferência do modelo consome uma fração pequena desse intervalo. Essa
-comparação, porém, \textbf{não caracteriza viabilidade em tempo real}: a medida
-exclui a extração dos 42 atributos, que envolve uma transformada de Fourier
-por janela e não foi cronometrada, e foi obtida em máquina de
-desenvolvimento, não em hardware embarcado. A exclusão do pré-processamento é
-simétrica, já que a transformada wavelet da referência também fica de fora,
-mas o orçamento temporal absoluto só poderá ser afirmado após medição no
-dispositivo alvo.
+Within this indistinguishable group, the SVM had the lowest cost, with 74~KB
+of storage and a latency of 0.48~ms. Each window corresponds to 102~ms of
+signal, so model inference consumes a small fraction of that interval. This
+comparison, however, \textbf{does not establish real-time feasibility}: the
+measurement excludes the extraction of the 42 features, which involves one
+Fourier transform per window and was not timed, and it was obtained on a
+development machine rather than on embedded hardware. The exclusion of
+preprocessing is symmetric, since the wavelet transform of the reference is
+also left out, but the absolute time budget can only be stated after
+measurement on the target device.
 
-Mesmo a árvore de decisão com profundidade 3, que ocupa apenas 1,9~KB,
-alcançou 87,4\% de acurácia. Isso representa uma vantagem de 17,2 pontos
-percentuais sobre a arquitetura de referência, apesar de ser aproximadamente
-2.600 vezes menor. A vantagem não se mantém na tarefa de treze classes,
-discutida a seguir, em que a mesma árvore atinge apenas 30,5\%.
+Even the depth-3 decision tree, which occupies only 1.9~KB, reached 87.4\%
+accuracy. That is an advantage of 17.2 percentage points over the reference
+architecture, despite being roughly 2,600 times smaller. The advantage does
+not hold on the thirteen-class task discussed next, where the same tree
+reaches only 30.5\%.
 
-Cabe esclarecer que os 411.435 parâmetros atribuídos à arquitetura de
-referência correspondem à configuração utilizada no Protocolo B, com três
-canais de entrada e três classes de saída. Já a variante reproduzida no
-Protocolo A segue a configuração do artigo original, com um canal de entrada
-e treze classes, totalizando 469.013 parâmetros. Esse último valor coincide
-com o publicado e é utilizado na Seção~\ref{sec:replicacao} para verificar a
-fidelidade da reimplementação.
+It should be made clear that the 411,435 parameters attributed to the
+reference architecture correspond to the configuration used in Protocol B,
+with three input channels and three output classes. The variant reproduced in
+Protocol A follows the configuration of the original article, with one input
+channel and thirteen classes, totalling 469,013 parameters. This last value
+matches the published one and is used in Section~\ref{sec:replicacao} to
+verify the fidelity of the reimplementation.
 
 \begin{figure*}[ht]
 \centering
 \figse{resultados/pareto_cv.png}{0.92\textwidth}%
-  {gerado pela seção 11.7.2 do notebook}
-\caption{Acurácia contra tamanho do modelo e contra latência por janela,
-três classes. Quanto mais acima e mais à esquerda, melhor.}
+  {generated by section 11.7.2 of the notebook}
+\caption{Accuracy against model size and against latency per window, three
+classes. The higher and the further left, the better.}
 \label{fig:pareto}
 \end{figure*}
 
-Os hiperparâmetros e critérios de parada de todos os modelos estão
-documentados no arquivo \texttt{hiperparametros.csv}, disponível no
-repositório. Quando o ajuste não fazia parte do objetivo experimental, foram
-mantidos os valores padrão das bibliotecas. Essa escolha documenta o
-procedimento, mas não elimina possíveis diferenças de sensibilidade ao ajuste
-de hiperparâmetros entre os modelos.
+The hyperparameters and stopping criteria of all models are documented in the
+file \texttt{hiperparametros.csv}, available in the repository. Whenever
+tuning was not part of the experimental objective, library defaults were
+kept. This choice documents the procedure, but it does not rule out
+differences in sensitivity to hyperparameter tuning across models.
 
-\subsection{Desempenho na tarefa de treze classes}
+\subsection{Performance on the thirteen-class task}
 \label{sec:treze}
 
-A tarefa de três classes do Protocolo B satura: seis modelos ficam acima de
-96\% e nenhum se distingue dos demais. Para verificar se a ordenação se mantém
-quando a tarefa exige mais, repetimos a mesma validação cruzada sobre o
-recorte de treze classes, que separa também a severidade do defeito e a
-condição de carga. É o mesmo recorte empregado por \cite{ahsan2025}.
+The three-class task of Protocol B saturates: six models stay above 96\% and
+none is distinguishable from the others. To check whether the ordering holds
+when the task demands more, we repeated the same cross-validation on the
+thirteen-class split, which separates fault severity and load condition as
+well. It is the same split used by \cite{ahsan2025}.
 
 \begin{table}[ht]
 \centering
-\caption{Validação cruzada em cinco dobras, recorte de treze classes.}
+\caption{Five-fold cross-validation, thirteen-class split.}
 \label{tab:vc13}
 \begin{tabular}{lcc}
 \hline
-\textbf{Modelo} & \textbf{Acurácia (\%)} & \textbf{F1 macro (\%)} \\
+\textbf{Model} & \textbf{Accuracy (\%)} & \textbf{Macro F1 (\%)} \\
 \hline
-CNN 1D média     & \textbf{98,7} $\pm$ 1,9 & \textbf{98,6} $\pm$ 1,9 \\
-SVM (RBF)        & 98,3 $\pm$ 2,1 & 98,2 $\pm$ 2,1 \\
-MLP              & 98,1 $\pm$ 2,6 & 98,0 $\pm$ 2,6 \\
-Random Forest    & 97,9 $\pm$ 2,7 & 97,9 $\pm$ 2,8 \\
-CNN 1D compacta  & 97,4 $\pm$ 3,5 & 97,4 $\pm$ 3,5 \\
-$k$-NN           & 97,2 $\pm$ 2,1 & 97,2 $\pm$ 2,1 \\
-Árvore           & 30,5 $\pm$ 0,4 & 24,1 $\pm$ 0,6 \\
-CWT-DCNN-LSTM    & 22,4 $\pm$ 8,4 & 17,1 $\pm$ 9,1 \\
+Medium 1D CNN    & \textbf{98.7} $\pm$ 1.9 & \textbf{98.6} $\pm$ 1.9 \\
+SVM (RBF)        & 98.3 $\pm$ 2.1 & 98.2 $\pm$ 2.1 \\
+MLP              & 98.1 $\pm$ 2.6 & 98.0 $\pm$ 2.6 \\
+Random forest    & 97.9 $\pm$ 2.7 & 97.9 $\pm$ 2.8 \\
+Compact 1D CNN   & 97.4 $\pm$ 3.5 & 97.4 $\pm$ 3.5 \\
+$k$-NN           & 97.2 $\pm$ 2.1 & 97.2 $\pm$ 2.1 \\
+Decision tree    & 30.5 $\pm$ 0.4 & 24.1 $\pm$ 0.6 \\
+CWT-DCNN-LSTM    & 22.4 $\pm$ 8.4 & 17.1 $\pm$ 9.1 \\
 \hline
-Classe majoritária & 7,7 $\pm$ 0,0 & 1,1 $\pm$ 0,0 \\
+Majority class   & 7.7 $\pm$ 0.0 & 1.1 $\pm$ 0.0 \\
 \hline
 \end{tabular}
 \end{table}
 
-O resultado mais relevante desta tabela é que o modelo de maior acurácia não é
-um classificador clássico. A CNN 1D média, que aprende a representação a partir
-do sinal bruto, atinge 98,7\% e supera o SVM em $+0,41$ ponto percentual, com
-intervalo de confiança de 95\% de $+0,06$ a $+0,77$ pela comparação pareada entre
-dobras. O intervalo exclui o zero, mas por margem estreita, o que examinamos
-adiante. Ela também supera o $k$-NN, em $+1,44$ ponto. Em relação ao Random Forest e ao MLP,
-as diferenças de $+0,72$ e $+0,62$ ponto não excluem o zero.
+The most relevant result in this table is that the most accurate model is not
+a classical classifier. The medium 1D CNN, which learns the representation
+from the raw signal, reaches 98.7\% and exceeds the SVM by $+0.41$ percentage
+point, with a 95\% confidence interval from $+0.06$ to $+0.77$ under the
+paired comparison between folds. The interval excludes zero, but by a narrow
+margin, which we examine below. It also exceeds the $k$-NN, by $+1.44$ point.
+Against the random forest and the MLP, the differences of $+0.72$ and $+0.62$
+point do not exclude zero.
 
-Essa vantagem exige duas ressalvas. A primeira é de magnitude: 0,41 ponto
-percentual sobre 98,3\% corresponde, nas dobras avaliadas, a cerca de uma
-janela a cada duzentas e quarenta. A segunda é de método: as dobras de uma
-validação cruzada compartilham dados de treino entre si, o que viola a
-independência pressuposta pelo teste pareado e torna o intervalo mais estreito
-do que deveria ser. Um intervalo que exclui o zero por $0,06$ ponto, como este,
-não sustenta uma afirmação forte. Tratamos o resultado como indicativo de que a
-CNN 1D média é ao menos tão precisa quanto os classificadores clássicos nesta
-tarefa, e não como demonstração de superioridade.
+This advantage calls for two caveats. The first concerns magnitude: 0.41
+percentage point over 98.3\% corresponds, across the evaluated folds, to
+about one window in two hundred and forty. The second concerns method: the
+folds of a cross-validation share training data with one another, which
+violates the independence assumed by the paired test and makes the interval
+narrower than it should be. An interval that excludes zero by $0.06$ point,
+as this one does, does not support a strong claim. We treat the result as an
+indication that the medium 1D CNN is at least as accurate as the classical
+classifiers on this task, and not as a demonstration of superiority.
 
-Uma verificação posterior confirmou essa cautela. Reexecutamos a validação
-cruzada com o mesmo código e as mesmas sementes, em uma máquina sem unidade de
-processamento gráfico. Das noventa medições, dezoito mudaram, e todas pertencem
-a modelos implementados em Keras: as dez dobras da arquitetura de referência,
-cinco da CNN 1D compacta e três da CNN 1D média. Nenhuma medição dos
-classificadores do \texttt{scikit-learn} se alterou. A diferença entre a CNN 1D
-média e o SVM passou a $+0,27$ ponto, com intervalo de $-0,05$ a $+0,60$, que
-já contém o zero. A causa provável é a ordem das reduções em ponto flutuante,
-que difere entre os dois tipos de processador. Registramos o fato por dois
-motivos: ele retira qualquer sustentação à leitura de que a CNN 1D média seja
-superior ao SVM nesta tarefa, e fornece uma medida independente da
-sensibilidade das redes a detalhes de execução, em contraste com os
-classificadores clássicos, que se mostraram reprodutíveis dígito a dígito.
+A later check confirmed this caution. We re-ran the cross-validation with the
+same code and the same seeds on a machine without a graphics processing unit.
+Of the ninety measurements, eighteen changed, and all of them belong to
+models implemented in Keras: the ten folds of the reference architecture,
+five of the compact 1D CNN, and three of the medium 1D CNN. No measurement of
+the \texttt{scikit-learn} classifiers changed. The difference between the
+medium 1D CNN and the SVM became $+0.27$ point, with an interval from $-0.05$
+to $+0.60$, which already contains zero. The likely cause is the order of
+floating-point reductions, which differs between the two kinds of processor.
+We record this for two reasons: it removes any support for reading the medium
+1D CNN as superior to the SVM on this task, and it provides an independent
+measure of how sensitive the networks are to execution details, in contrast
+with the classical classifiers, which proved reproducible digit by digit.
 
-Uma terceira execução, de novo em unidade de processamento gráfico, porém em
-outra máquina e com versão posterior do TensorFlow, reproduziu o mesmo quadro.
-A diferença entre a CNN 1D média e o SVM ficou em $+0,38$ ponto, com intervalo
-de $-0,17$ a $+0,93$, que também contém o zero. Nas três execuções, as
-medições dos classificadores do \texttt{scikit-learn} coincidiram dígito a
-dígito, enquanto as das redes se deslocaram. A maior variação ocorreu na CNN
-1D média da tarefa de três classes, cuja acurácia média entre dobras foi de
-96,4\%, 94,1\% e 87,0\% nas três execuções, com a pior dobra passando de
-93,3\% a 80,7\%. Os valores reportados neste artigo correspondem, em todas as
-tabelas, à execução arquivada com este trabalho.
+A third run, again on a graphics processing unit but on a different machine
+and with a later version of TensorFlow, reproduced the same picture. The
+difference between the medium 1D CNN and the SVM came to $+0.38$ point, with
+an interval from $-0.17$ to $+0.93$, which also contains zero. Across the
+three runs, the measurements of the \texttt{scikit-learn} classifiers agreed
+digit by digit, while those of the networks shifted. The largest variation
+occurred for the medium 1D CNN on the three-class task, whose mean accuracy
+across folds was 96.4\%, 94.1\%, and 87.0\% in the three runs, with the worst
+fold moving from 93.3\% to 80.7\%. The values reported in this article
+correspond, in every table, to the run archived with this work.
 
-O ponto que interessa à pergunta deste trabalho é o que essa vantagem custa. A
-CNN 1D média ocupa 579,6~KB contra 74,2~KB do SVM e leva 15,93~ms por janela
-contra 0,48~ms, ou seja, \textbf{7,8 vezes mais espaço e 33 vezes mais tempo}
-por um ganho inferior a meio ponto percentual. Quando a acurácia satura, é o
-custo que passa a separar os modelos, e nessa dimensão a distância é de ordem de
-grandeza, não de fração de ponto.
+What matters for the question posed by this work is what that advantage
+costs. The medium 1D CNN occupies 579.6~KB against 74.2~KB for the SVM and
+takes 15.93~ms per window against 0.48~ms, that is, \textbf{7.8 times more
+space and 33 times more time} for a gain of less than half a percentage
+point. Once accuracy saturates, it is cost that separates the models, and
+along that dimension the distance is one of order of magnitude, not of a
+fraction of a point.
 
-Cabe distinguir esse achado do desempenho da arquitetura de referência, que
-nesta tarefa alcança 22,4\%, com desvio padrão de 8,4 pontos entre dobras.
-A CNN 1D média a supera em 76,3 pontos percentuais. As duas são redes
-profundas e ocupam extremos opostos da tabela. O que estes resultados indicam,
-portanto, não é uma limitação do aprendizado profundo nesta base, mas uma
-limitação específica da arquitetura CWT-DCNN-LSTM, examinada na
-Seção~\ref{sec:replicacao}. O desvio padrão de 8,4 pontos, o maior de toda a
-tabela, é consistente com a instabilidade de treinamento ali descrita.
+This finding should be distinguished from the performance of the reference
+architecture, which on this task reaches 22.4\%, with a standard deviation of
+8.4 points between folds. The medium 1D CNN exceeds it by 76.3 percentage
+points. Both are deep networks and they occupy opposite ends of the table.
+What these results indicate, therefore, is not a limitation of deep learning
+on this dataset, but a limitation specific to the CWT-DCNN-LSTM
+architecture, examined in Section~\ref{sec:replicacao}. The standard
+deviation of 8.4 points, the largest in the whole table, is consistent with
+the training instability described there.
 
-Vale registrar que a árvore de decisão com profundidade 3, competitiva na
-tarefa de três classes, cai para 30,5\% aqui. Treze classes exigem mais do que
-três partições do espaço de atributos, e o limite de profundidade passa a ser
-restritivo. O modelo mais barato da fronteira deixa de ser utilizável quando a
-tarefa exige discriminar severidade, o que delimita até onde a redução de
-custo pode ser levada.
+It is worth recording that the depth-3 decision tree, competitive on the
+three-class task, falls to 30.5\% here. Thirteen classes demand more than
+three partitions of the feature space, and the depth limit becomes
+restrictive. The cheapest model on the frontier ceases to be usable once the
+task requires discriminating severity, which bounds how far the reduction in
+cost can be taken.
 
-\subsection{Influência do tamanho da janela no desempenho dos modelos}
+\subsection{Influence of window size on model performance}
 \label{sec:varredura}
 
-Para avaliar a escolha apresentada na Seção~\ref{sec:janela}, realizamos uma
-varredura com nove tamanhos de janela, entre 80 e 4096 amostras. O intervalo
-inclui os quatro tamanhos empregados em trabalhos anteriores com esta base.
-Em todos os pontos mantivemos o protocolo e os modelos fixos, alterando
-somente o comprimento da janela. Os modelos avaliados nesta varredura são o
-Random Forest, o SVM de núcleo RBF e uma CNN 1D reduzida, mantida fixa em
-todos os pontos e distinta da CNN 1D compacta da Tabela~\ref{tab:pareto}. A escolha de dois
-classificadores baseados em atributos, e não de um só, atende a duas
-exigências distintas. A primeira é de cobertura: a
-Tabela~\ref{tab:pareto} indica o SVM como o modelo de menor custo entre os de
-maior acurácia, de modo que restringir a varredura ao Random Forest deixaria
-sem verificação justamente o ponto mais favorável da fronteira. A segunda é de
-resolução: um experimento cujo objetivo é medir o efeito do comprimento da
-janela requer modelos que não estejam saturados, pois um classificador que
-acerta a totalidade do conjunto não pode indicar variação. Os dois modelos
-baseados em atributos operam com hiperparâmetros fixos ao longo de toda a
-varredura, ainda que o número de janelas de treino varie por mais de uma ordem
-de grandeza, o que mantém a comparação entre tamanhos de janela livre do efeito
-de um reajuste por ponto.
+To assess the choice presented in Section~\ref{sec:janela}, we carried out a
+sweep over nine window sizes, between 80 and 4096 samples. The range includes
+the four sizes used in earlier work with this dataset. At every point we kept
+the protocol and the models fixed, changing only the window length. The
+models evaluated in this sweep are the random forest, the RBF-kernel SVM, and
+a reduced 1D CNN, kept fixed at every point and distinct from the compact 1D
+CNN of Table~\ref{tab:pareto}. Using two feature-based classifiers rather
+than one meets two separate requirements. The first is coverage:
+Table~\ref{tab:pareto} points to the SVM as the lowest-cost model among the
+most accurate ones, so restricting the sweep to the random forest would leave
+precisely the most favourable point of the frontier unverified. The second is
+resolution: an experiment whose purpose is to measure the effect of window
+length requires models that are not saturated, since a classifier that gets
+the whole set right cannot indicate variation. Both feature-based models run
+with fixed hyperparameters throughout the sweep, even though the number of
+training windows varies by more than an order of magnitude, which keeps the
+comparison between window sizes free from the effect of retuning at each
+point.
 
-Essa escolha envolve dois efeitos que atuam em sentidos contrários. Janelas
-mais longas abrangem um número maior de impactos associados ao defeito, o que
-pode facilitar a discriminação entre classes. Por outro lado, como a
-quantidade total de sinal disponível permanece fixa, o aumento do comprimento
-reduz proporcionalmente o número de exemplos. A Tabela~\ref{tab:varredura}
-apresenta esse comportamento. O conjunto de teste passa de aproximadamente
-1.300 janelas, quando são utilizadas 80 amostras, para cerca de 24 janelas
-com 4096 amostras.
+This choice involves two effects acting in opposite directions. Longer
+windows span a larger number of fault-related impacts, which may make the
+classes easier to discriminate. On the other hand, since the total amount of
+available signal is fixed, increasing the length reduces the number of
+examples proportionally. Table~\ref{tab:varredura} shows this behaviour. The
+test set goes from roughly 1,300 windows, with 80 samples, to about 24
+windows with 4096 samples.
 
 \begin{table}[ht]
 \centering
-\caption{Desempenho dos modelos em função do tamanho da janela.}
+\caption{Model performance as a function of window size.}
 \label{tab:varredura}
 \begin{tabular}{rrrccc}
 \hline
-\makecell{\textbf{Janela}\\\textbf{(amostras)}} & \textbf{Impactos} &
-\makecell{\textbf{Janelas de}\\\textbf{treino}} &
-\textbf{Random Forest} & \textbf{SVM (RBF)} &
-\makecell{\textbf{CNN 1D}\\\textbf{reduzida}} \\
+\makecell{\textbf{Window}\\\textbf{(samples)}} & \textbf{Impacts} &
+\makecell{\textbf{Training}\\\textbf{windows}} &
+\textbf{Random forest} & \textbf{SVM (RBF)} &
+\makecell{\textbf{Reduced}\\\textbf{1D CNN}} \\
 \hline
-80    & 0,6  & 12.363 & 92,1\%  & 92,8\%  & 89,7\%  \\
-128   & 0,9  & 7.722  & 94,8\%  & 96,4\%  & 92,0\%  \\
-256   & 1,9  & 3.855  & 97,1\%  & 97,6\%  & \textbf{95,9\%} \\
-512   & 3,7  & 1.923  & 97,1\%  & 100,0\% & 90,7\%  \\
-1000  & 7,3  & 981    & \textbf{100,0\%} & 100,0\% & 90,2\% \\
-1024  & 7,4  & 957    & 99,0\%  & 100,0\% & 86,3\%  \\
-2048  & 14,9 & 474    & 95,8\%  & 100,0\% & 79,2\%  \\
-2560  & 18,6 & 375    & 94,4\%  & 100,0\% & 66,7\%  \\
-4096  & 29,8 & 231    & 100,0\%$^{*}$ & 100,0\%$^{*}$ & 50,0\%$^{*}$ \\
+80    & 0.6  & 12,363 & 92.1\%  & 92.8\%  & 89.7\%  \\
+128   & 0.9  & 7,722  & 94.8\%  & 96.4\%  & 92.0\%  \\
+256   & 1.9  & 3,855  & 97.1\%  & 97.6\%  & \textbf{95.9\%} \\
+512   & 3.7  & 1,923  & 97.1\%  & 100.0\% & 90.7\%  \\
+1000  & 7.3  & 981    & \textbf{100.0\%} & 100.0\% & 90.2\% \\
+1024  & 7.4  & 957    & 99.0\%  & 100.0\% & 86.3\%  \\
+2048  & 14.9 & 474    & 95.8\%  & 100.0\% & 79.2\%  \\
+2560  & 18.6 & 375    & 94.4\%  & 100.0\% & 66.7\%  \\
+4096  & 29.8 & 231    & 100.0\%$^{*}$ & 100.0\%$^{*}$ & 50.0\%$^{*}$ \\
 \hline
-\multicolumn{6}{l}{\footnotesize $^{*}$ apenas cerca de 24 janelas de teste;
-valores sem significado estatístico.}
+\multicolumn{6}{l}{\footnotesize $^{*}$ only about 24 test windows; values
+without statistical meaning.}
 \end{tabular}
 \end{table}
 
-No caso do classificador baseado em atributos, os resultados sustentam a
-escolha da janela. A acurácia do Random Forest aumenta de 92,1\%, com 80
-amostras, até atingir seus maiores valores na faixa de 1000 a 1024 amostras,
-próxima à escolha estabelecida pelo critério físico de cinco impactos. Em
-2048 e 2560 amostras, quando o conjunto de treino passa a conter menos de 500
-janelas, o desempenho diminui em relação ao observado em 1000 e 1024
-amostras. O resultado de 4096 amostras não permite estabelecer a continuidade
-dessa tendência, devido ao pequeno conjunto de teste. A janela de 80 amostras
-utilizada por \cite{ahsan2025} apresenta acurácia 6,9 pontos percentuais
-inferior à obtida com a janela deste trabalho, mesmo com um classificador
-robusto, sendo a menor acurácia observada entre as nove configurações
-avaliadas para esse classificador. Em contrapartida, os tamanhos de 512 e
-1000 amostras, empregados em estudos mais recentes, encontram-se na região de
-melhor desempenho da curva. Essa proximidade de tamanhos é compatível com
-bons resultados, mas não permite explicar isoladamente as acurácias relatadas
-nesses trabalhos.
+For the feature-based classifier, the results support the choice of window.
+The accuracy of the random forest rises from 92.1\%, with 80 samples, to its
+highest values in the range from 1000 to 1024 samples, close to the choice
+set by the physical criterion of five impacts. At 2048 and 2560 samples, when
+the training set comes to hold fewer than 500 windows, performance drops
+relative to what is observed at 1000 and 1024 samples. The result at 4096
+samples does not allow this trend to be established further, because of the
+small test set. The 80-sample window used by \cite{ahsan2025} yields an
+accuracy 6.9 percentage points below the one obtained with the window of this
+work, even with a robust classifier, and is the lowest accuracy observed
+among the nine configurations evaluated for that classifier. The sizes of 512
+and 1000 samples, used in more recent studies, fall in the best-performing
+region of the curve. This proximity of sizes is consistent with good results,
+but it does not on its own explain the accuracies reported in those works.
 
-O SVM não é superado em nenhum dos nove tamanhos, mas deixa de distinguir
-entre eles a partir de 512 amostras, quando passa a acertar a totalidade do
-conjunto de teste. Esse resultado confirma a razão apresentada no início
-desta seção para não depender de um único classificador: o modelo de menor
-custo entre os de maior acurácia cobre o ponto mais favorável da fronteira,
-porém, uma vez saturado, deixa de oferecer resolução para comparar
-comprimentos de janela. A sustentação empírica da escolha de
-1024 amostras apoia-se, portanto, no Random Forest, cuja acurácia ainda varia
-ao longo de toda a faixa. Nos três tamanhos mais curtos, em que o SVM não
-está saturado, sua acurácia acompanha a do Random Forest e cresce no mesmo
-sentido, de 92,8\% com 80 amostras a 97,6\% com 256.
+The SVM is not surpassed at any of the nine sizes, but it stops
+distinguishing between them from 512 samples onwards, where it begins to get
+the whole test set right. This result confirms the reason given at the start
+of this section for not relying on a single classifier: the lowest-cost model
+among the most accurate ones covers the most favourable point of the
+frontier, yet once saturated it no longer offers resolution for comparing
+window lengths. The empirical support for the choice of 1024 samples
+therefore rests on the random forest, whose accuracy still varies across the
+whole range. At the three shortest sizes, where the SVM is not saturated, its
+accuracy tracks that of the random forest and rises in the same direction,
+from 92.8\% with 80 samples to 97.6\% with 256.
 
-A Figura~\ref{fig:varredura} traz as curvas do Random Forest e da CNN 1D
-reduzida, sem o SVM, que satura a partir de 512 amostras. Nela estão
-assinaladas as janelas adotadas na literatura, entre as quais a de
-\cite{mu2025}, de 1000 pontos, é indistinguível da nossa nessa escala; a faixa
-cinzenta marca a região em que o conjunto de teste tem cerca de 24 janelas.
+Figure~\ref{fig:varredura} shows the curves of the random forest and of the
+reduced 1D CNN, without the SVM, which saturates from 512 samples onwards. It
+marks the windows adopted in the literature, among which the 1000-point one
+of \cite{mu2025} is indistinguishable from ours at that scale; the shaded
+band marks the region where the test set holds about 24 windows.
 
-Ao observar essa distribuição, nota-se que duas das quatro escolhas da
-literatura correspondem a janelas com aproximadamente 4 a 7 impactos do
-defeito, faixa na qual também se encontra a janela adotada neste trabalho. As
-outras duas escolhas ficam nos extremos. Essa concentração de escolhas
-independentes na faixa intermediária é compatível com o critério físico
-utilizado aqui, embora nenhum dos trabalhos anteriores apresente essa
-justificativa.
+Looking at this distribution, two of the four choices in the literature
+correspond to windows with roughly 4 to 7 fault impacts, the range in which
+the window adopted in this work also falls. The other two choices sit at the
+extremes. This concentration of independent choices in the intermediate range
+is consistent with the physical criterion used here, even though none of the
+earlier works presents that justification.
 
-O comportamento, porém, muda conforme a família de modelos. A CNN 1D
-reduzida, que recebe diretamente o sinal bruto, alcança sua maior acurácia
-com 256 amostras. Nos tamanhos maiores avaliados, o desempenho diminui,
-chegando a 50,0\% com 4096 amostras, resultado que deve ser interpretado com
-cautela pelo número reduzido de janelas de teste. Diferentemente do
-classificador baseado em atributos, a rede precisa aprender também a
-representação do sinal, o que aumenta sua dependência da quantidade de
-exemplos disponíveis. Assim, a redução do conjunto de treino prejudica o
-aprendizado antes que a presença de mais impactos em cada janela consiga
-compensar essa perda.
+The behaviour changes, however, with the family of models. The reduced 1D
+CNN, which takes the raw signal directly, reaches its highest accuracy with
+256 samples. At the larger sizes evaluated, performance declines, down to
+50.0\% with 4096 samples, a result that must be read with caution given the
+small number of test windows. Unlike the feature-based classifier, the
+network must also learn the representation of the signal, which increases its
+dependence on the number of available examples. The reduction of the training
+set therefore harms learning before the presence of more impacts in each
+window can compensate for that loss.
 
-Isso delimita o alcance do critério físico utilizado neste trabalho. A janela
-de 1024 amostras apresenta desempenho elevado para o classificador baseado em
-atributos, em uma faixa que inclui o melhor resultado observado em 1000
-amostras. Esses resultados sustentam sua adequação ao objetivo deste estudo,
-mas não demonstram que ela seja ótima para toda arquitetura ou condição
-experimental. No caso de redes convolucionais aplicadas diretamente ao sinal
-bruto, a varredura precisa ser realizada novamente.
+This bounds the reach of the physical criterion used in this work. The
+1024-sample window performs well for the feature-based classifier, in a range
+that includes the best result observed at 1000 samples. These results support
+its adequacy for the objective of this study, but they do not demonstrate
+that it is optimal for every architecture or experimental condition. For
+convolutional networks applied directly to the raw signal, the sweep needs to
+be carried out again.
 
-Essa diferença entre os modelos também contribui para a interpretação dos
-resultados gerais. Além de apresentarem maior custo computacional, as
-arquiteturas profundas precisam aprender representações a partir dos exemplos
-disponíveis. Na CNN 1D reduzida e nas condições desta varredura, a redução do
-número de exemplos acompanha a perda de acurácia nas janelas mais longas, sem
-demonstrar, isoladamente, uma relação causal.
+This difference between models also informs the interpretation of the overall
+results. Besides their higher computational cost, deep architectures must
+learn representations from the available examples. For the reduced 1D CNN and
+under the conditions of this sweep, the reduction in the number of examples
+accompanies the loss of accuracy at the longer windows, without demonstrating
+a causal relation on its own.
 
 \begin{figure}[ht]
 \centering
-\figse{resultados/sensibilidade_janela.png}{\linewidth}{envie este arquivo para o projeto}
-\caption{Acurácia em função do tamanho da janela. O eixo superior indica os
-impactos de pista externa contidos em cada janela.}
+\figse{resultados/sensibilidade_janela.png}{\linewidth}{send this file to the project}
+\caption{Accuracy as a function of window size. The upper axis gives the
+outer race impacts contained in each window.}
 \label{fig:varredura}
 \end{figure}
 
-\subsection{Generalização para carga não vista}
+\subsection{Generalization to an unseen load}
 
-No Protocolo B, treino e teste são extraídos das mesmas gravações, mas de
-blocos temporais diferentes. O Protocolo A, por sua vez, utiliza divisão
-aleatória entre treino e validação, sem teste independente. Esse nível de
-exigência é semelhante ao do estudo de referência, que treina um modelo
-específico para cada carga. Para avaliar uma situação mais desafiadora,
-realizamos um experimento em que os classificadores são treinados com duas
-condições de carga e testados na terceira, sem que tenham recebido
-exemplos dessa condição durante o treinamento. O objetivo é verificar se os
-modelos conseguem reconhecer características do defeito que se mantêm
-entre diferentes cargas, em vez de depender de particularidades de cada gravação.
+Under Protocol B, training and test are drawn from the same recordings, but
+from different temporal blocks. Protocol A, in turn, uses a random split
+between training and validation, with no independent test. That level of
+demand is similar to the reference study, which trains a specific model for
+each load. To evaluate a more challenging situation, we ran an experiment in
+which the classifiers are trained on two load conditions and tested on the
+third, without having received examples of that condition during training.
+The purpose is to check whether the models can recognize fault
+characteristics that persist across loads, instead of depending on the
+particularities of each recording.
 
-Como as gravações de condição saudável não possuem carga elétrica declarada,
-elas permanecem no conjunto de treino em todas as configurações. O teste,
-portanto, considera somente as classes de falha na pista interna e na pista
-externa, tornando a tarefa binária, com nível de acaso de 50\%. Esse tipo de
-avaliação não foi realizado no trabalho de referência.
+Since the healthy-condition recordings carry no declared electrical load,
+they remain in the training set in every configuration. The test therefore
+considers only the inner race and outer race fault classes, making the task
+binary, with a chance level of 50\%. This kind of evaluation was not carried
+out in the reference work.
 
-Os modelos comparados aqui são os mesmos da varredura da
-Seção~\ref{sec:varredura}, pelas mesmas razões: os dois classificadores
-baseados em atributos de melhor posição na fronteira de Pareto e uma CNN 1D
-de custo comparável, que representa a abordagem de aprendizado a partir do
-sinal bruto. A tarefa de carga não vista é a única deste trabalho em que a
-acurácia permanece distante da saturação, o que a torna o cenário mais
-informativo para distinguir os modelos entre si.
+The models compared here are the same as in the sweep of
+Section~\ref{sec:varredura}, for the same reasons: the two feature-based
+classifiers best placed on the Pareto frontier and a 1D CNN of comparable
+cost, which represents the approach of learning from the raw signal. The
+unseen-load task is the only one in this work where accuracy stays far from
+saturation, which makes it the most informative scenario for telling the
+models apart.
 
 \begin{table}[ht]
 \centering
-\caption{Generalização para carga não vista.}
+\caption{Generalization to an unseen load.}
 \label{tab:cargafora}
 \begin{tabular}{lrccc}
 \hline
-\makecell{\textbf{Carga de}\\\textbf{teste}} &
-\makecell{\textbf{Janelas de}\\\textbf{teste}} &
-\textbf{Random Forest} & \textbf{SVM (RBF)} &
-\makecell{\textbf{CNN 1D}\\\textbf{compacta}} \\
+\makecell{\textbf{Test}\\\textbf{load}} &
+\makecell{\textbf{Test}\\\textbf{windows}} &
+\textbf{Random forest} & \textbf{SVM (RBF)} &
+\makecell{\textbf{Compact}\\\textbf{1D CNN}} \\
 \hline
-100 W & 1.570 & 84,6\% & 81,2\% & 79,0\% \\
-200 W & 1.592 & 88,4\% & 92,7\% & 86,8\% \\
-300 W & 1.414 & 83,7\% & 84,6\% & 81,8\% \\
+100 W & 1,570 & 84.6\% & 81.2\% & 79.0\% \\
+200 W & 1,592 & 88.4\% & 92.7\% & 86.8\% \\
+300 W & 1,414 & 83.7\% & 84.6\% & 81.8\% \\
 \hline
-Média & & 85,6\% & \textbf{86,1\%} & 82,5\% \\
+Mean & & 85.6\% & \textbf{86.1\%} & 82.5\% \\
 \hline
 \end{tabular}
 \end{table}
 
-No experimento de carga não vista, o Random Forest alcança acurácia média de
-85,6\%. Esse valor é inferior aos resultados obtidos no Protocolo B, mas não
-representa uma medida direta da queda de generalização: além da mudança de
-carga, a tarefa passa de três classes para duas, com nível de acaso
-diferente. Ainda assim, os resultados permitem duas observações.
+In the unseen-load experiment, the random forest reaches a mean accuracy of
+85.6\%. This value is lower than the results obtained under Protocol B, but
+it is not a direct measure of the loss in generalization: besides the change
+of load, the task goes from three classes to two, with a different chance
+level. Even so, the results allow two observations.
 
-A primeira é que, nas três condições de carga, a acurácia permanece
-consideravelmente acima dos 50\% esperados ao acaso. Isso fornece evidência
-de que o classificador aprende características dos defeitos que se transferem
-entre cargas, embora não descarte a influência de outras particularidades das
-gravações. A segunda é que o Random Forest supera a CNN 1D compacta em todas
-as cargas avaliadas, repetindo o comportamento observado nos experimentos
-anteriores: a maior complexidade do modelo convolucional não se traduz em
-maior acurácia nesse experimento.
+The first is that, in the three load conditions, accuracy stays considerably
+above the 50\% expected by chance. This provides evidence that the classifier
+learns fault characteristics that transfer across loads, although it does not
+rule out the influence of other particularities of the recordings. The second
+is that the random forest exceeds the compact 1D CNN at every load evaluated,
+repeating the behaviour seen in the earlier experiments: the greater
+complexity of the convolutional model does not translate into higher accuracy
+in this experiment.
 
-O SVM alcança a maior acurácia média do experimento, 86,1\%, meio ponto
-percentual acima do Random Forest, e também supera a CNN 1D compacta nas três
-cargas. A vantagem sobre o Random Forest não é uniforme: o SVM fica 4,2 e 0,9
-pontos percentuais acima em 200 e 300 W, e 3,4 pontos abaixo em 100 W. Com
-apenas três condições de carga, uma diferença de médias dessa ordem não
-distingue os dois modelos. A leitura que os dados sustentam é a de que ambos
-os classificadores baseados em atributos transferem entre cargas de maneira
-semelhante, e melhor que a CNN 1D compacta.
+The SVM reaches the highest mean accuracy of the experiment, 86.1\%, half a
+percentage point above the random forest, and it also exceeds the compact 1D
+CNN at the three loads. The advantage over the random forest is not uniform:
+the SVM is 4.2 and 0.9 percentage points above at 200 and 300 W, and 3.4
+points below at 100 W. With only three load conditions, a difference of means
+of that order does not tell the two models apart. What the data support is
+that both feature-based classifiers transfer across loads in a similar way,
+and better than the compact 1D CNN.
 
-Entre os experimentos apresentados, este é também o cenário em que a acurácia
-ainda permite distinguir o desempenho dos modelos de maneira mais informativa.
-Por esse motivo, recomendamos que trabalhos futuros priorizem avaliações com
-condições de carga não observadas durante o treinamento.
+Among the experiments presented, this is also the scenario in which accuracy
+still tells the models apart most informatively. For that reason, we
+recommend that future work give priority to evaluations with load conditions
+not observed during training.
 
-\subsection{Replicação do trabalho de referência}
+\subsection{Replication of the reference work}
 \label{sec:replicacao}
 
-A arquitetura CWT-DCNN-LSTM foi reimplementada com base na descrição textual
-de \cite{ahsan2025}. Durante esse processo, identificamos uma inconsistência
-no artigo original. O pseudocódigo apresentado na Tabela 2 daquele trabalho
-especifica uma camada densa com 512 unidades e três camadas LSTM com 256, 128
-e 64 unidades. Já a descrição em texto apresenta uma camada densa de 256
-unidades, seguida de LSTM com 128, 64 e 32 unidades.
+The CWT-DCNN-LSTM architecture was reimplemented from the textual description
+of \cite{ahsan2025}. During that process we identified an inconsistency in
+the original article. The pseudocode presented in Table 2 of that work
+specifies a dense layer with 512 units and three LSTM layers with 256, 128,
+and 64 units. The description in the text, however, presents a dense layer of
+256 units followed by LSTM layers with 128, 64, and 32 units.
 
-Optamos pela configuração descrita no texto porque ela permite conferir as
-contagens de parâmetros informadas pelos autores. Nossa implementação
-reproduziu exatamente esses valores: 14.440 e 51.280 parâmetros nas últimas
-camadas convolucionais, 82.176 na camada densa e 197.120, 49.408 e 12.416 nas
-três camadas LSTM. Com 13 classes de saída, o modelo totaliza 469.013
-parâmetros. Também foram reproduzidas todas as dimensões intermediárias
-publicadas, incluindo o achatamento em um vetor de 320 valores. Dessa forma,
-a correspondência arquitetural foi verificada diretamente, em vez de apenas
-presumida.
+We chose the configuration described in the text because it allows the
+parameter counts reported by the authors to be checked. Our implementation
+reproduced those values exactly: 14,440 and 51,280 parameters in the last
+convolutional layers, 82,176 in the dense layer, and 197,120, 49,408, and
+12,416 in the three LSTM layers. With 13 output classes, the model totals
+469,013 parameters. All published intermediate dimensions were also
+reproduced, including the flattening into a vector of 320 values. The
+architectural correspondence was thus verified directly, rather than merely
+assumed.
 
-% table*: sete colunas nao cabem em uma coluna do formato do IEEE Access.
+% table*: seven columns do not fit in one column of the IEEE Access format.
 \begin{table*}[!t]
 \centering
-\caption{Protocolo A: replicação de \cite{ahsan2025}, média de três
-sementes.}
+\caption{Protocol A: replication of \cite{ahsan2025}, mean of three seeds.}
 \label{tab:protoA}
 \begin{tabular}{lcccccc}
 \hline
-\textbf{Carga} & \textbf{Publicado} & \textbf{Nossa replicação}
-& \textbf{Pior} & \textbf{Melhor} & \textbf{Degen.} & \textbf{SVM} \\
+\textbf{Load} & \textbf{Published} & \textbf{Our replication}
+& \textbf{Worst} & \textbf{Best} & \textbf{Degen.} & \textbf{SVM} \\
 \hline
-100 W & 96,4\% & 47,7\% $\pm$ 6,4  & 38,6\% & 52,4\% & 0/3 & 62,5\% \\
-200 W & 97,5\% & 39,2\% $\pm$ 19,8 & 11,3\% & 53,5\% & 1/3 & 66,4\% \\
-300 W & 95,1\% & 56,0\% $\pm$ 1,0  & 54,6\% & 57,1\% & 0/3 & 67,2\% \\
+100 W & 96.4\% & 47.7\% $\pm$ 6.4  & 38.6\% & 52.4\% & 0/3 & 62.5\% \\
+200 W & 97.5\% & 39.2\% $\pm$ 19.8 & 11.3\% & 53.5\% & 1/3 & 66.4\% \\
+300 W & 95.1\% & 56.0\% $\pm$ 1.0  & 54.6\% & 57.1\% & 0/3 & 67.2\% \\
 \hline
-Média & 96,3\% & \textbf{47,6\%} & --- & --- & 1/9 & \textbf{65,4\%} \\
+Mean & 96.3\% & \textbf{47.6\%} & --- & --- & 1/9 & \textbf{65.4\%} \\
 \hline
 \end{tabular}
 \end{table*}
 
-Como mostra a Tabela~\ref{tab:protoA}, a acurácia média obtida na replicação
-ficou 48,7 pontos percentuais abaixo do valor publicado. Dois resultados
-ajudam a compreender essa diferença e indicam que ela não pode ser atribuída
-simplesmente a uma implementação incorreta da arquitetura.
+As Table~\ref{tab:protoA} shows, the mean accuracy obtained in the
+replication fell 48.7 percentage points below the published value. Two
+results help to understand this difference and indicate that it cannot simply
+be attributed to an incorrect implementation of the architecture.
 
-\textbf{Instabilidade durante o treinamento.} A variação entre sementes foi
-expressiva, especialmente na carga de 200~W, para a qual o desvio chegou a
-19,8 pontos percentuais. Nessa condição, a pior execução alcançou apenas
-11,3\% de acurácia, enquanto a melhor chegou a 53,5\%. A amplitude dessa
-variação é comparável à própria medida de desempenho. Já na carga de 300~W,
-com o mesmo número de janelas e orçamento de épocas, o desvio foi de apenas
-1,0 ponto percentual.
+\textbf{Instability during training.} The variation between seeds was
+substantial, especially at the 200~W load, where the standard deviation
+reached 19.8 percentage points. Under that condition, the worst run reached
+only 11.3\% accuracy, while the best reached 53.5\%. The width of that
+variation is comparable to the performance measure itself. At the 300~W load,
+with the same number of windows and the same epoch budget, the standard
+deviation was only 1.0 percentage point.
 
-Esses resultados mostram que a instabilidade depende também dos dados
-utilizados, não sendo uniforme entre as condições de carga. Por isso, fixar
-uma única semente não resolve o problema. Entre as nove execuções realizadas,
-uma apresentou comportamento degenerado, atribuindo mais de 90\% das janelas a
-uma mesma classe. É o que conta a coluna \emph{degen.} da
-Tabela~\ref{tab:protoA}, somada às execuções que ficaram abaixo do dobro do
-acaso; as colunas \emph{pior} e \emph{melhor} são as execuções extremas, e
-cada carga contribui com 10.400 janelas.
+These results show that the instability also depends on the data used, and is
+not uniform across load conditions. Fixing a single seed therefore does not
+solve the problem. Among the nine runs carried out, one showed degenerate
+behaviour, assigning more than 90\% of the windows to a single class. That is
+what the \emph{degen.} column of Table~\ref{tab:protoA} counts, together with
+the runs that fell below twice the chance level; the \emph{worst} and
+\emph{best} columns are the extreme runs, and each load contributes 10,400
+windows.
 
-Uma explicação provável está na própria organização da arquitetura descrita
-no artigo. Após o bloco convolucional, a representação é achatada em 320
-valores, processada por uma camada densa de 256 unidades e remodelada como
-uma sequência com apenas um passo temporal. Sobre essa representação são
-aplicadas três camadas LSTM em série. Com somente um passo, a LSTM deixa de
-explorar dependências temporais ao longo de uma sequência e passa a
-funcionar, na prática, como uma camada densa com mecanismos de portas. O
-empilhamento de três dessas camadas, sem normalização de lote, pode favorecer
-a saturação e dificultar a propagação dos gradientes.
+A likely explanation lies in the organization of the architecture described
+in the article. After the convolutional block, the representation is
+flattened into 320 values, processed by a dense layer of 256 units, and
+reshaped as a sequence with a single time step. Three LSTM layers are applied
+in series over that representation. With a single step, the LSTM no longer
+exploits temporal dependencies along a sequence and acts, in practice, as a
+dense layer with gating. Stacking three such layers, without batch
+normalization, may favour saturation and hinder gradient propagation.
 
-Diante dessa variabilidade, apresentamos a média e a dispersão de três
-sementes, além da quantidade de execuções degeneradas. Uma preocupação
-semelhante aparece em \cite{mu2025}, que utilizam dez execuções com esta mesma
-base. Em contraste, \cite{ahsan2025} apresentam um único resultado com duas
-casas decimais, sem informar a dispersão ou o número de execuções realizadas.
+Given this variability, we report the mean and the dispersion over three
+seeds, along with the number of degenerate runs. A similar concern appears in
+\cite{mu2025}, who use ten runs with this same dataset. By contrast,
+\cite{ahsan2025} present a single result with two decimal places, without
+reporting the dispersion or the number of runs carried out.
 
-\textbf{Limitações da representação de entrada.} Quando as acurácias de
-treinamento e validação permanecem baixas ao mesmo tempo, duas explicações
-são possíveis: o modelo pode não ter sido suficientemente ajustado, ou a
-representação de entrada pode ter descartado informações necessárias para
-distinguir as classes.
+\textbf{Limitations of the input representation.} When training and
+validation accuracies both remain low, two explanations are possible: the
+model may not have been sufficiently fitted, or the input representation may
+have discarded information needed to distinguish the classes.
 
-Para investigar essa questão, utilizamos uma sonda de representação. O
-procedimento consiste em manter fixo um classificador deliberadamente
-simples, neste caso uma regressão logística aplicada à imagem CWT reduzida, e
-modificar apenas a entrada. Como esse classificador possui capacidade
-limitada para compensar deficiências da representação, seu desempenho permite
-avaliar quanta informação discriminativa permanece disponível. Os resultados
-estão na Tabela~\ref{tab:sonda}.
+To investigate this question, we used a representation probe. The procedure
+consists of keeping a deliberately simple classifier fixed, here a logistic
+regression applied to the reduced CWT image, and changing only the input.
+Since this classifier has limited capacity to compensate for deficiencies in
+the representation, its performance indicates how much discriminative
+information remains available. The results are in Table~\ref{tab:sonda}.
 
 \begin{table}[ht]
 \centering
-\caption{Sonda de representação: treze classes, carga de 100~W.}
+\caption{Representation probe: thirteen classes, 100~W load.}
 \label{tab:sonda}
 \begin{tabular}{llcc}
 \hline
-\textbf{Canais} & \textbf{Normalização} & \textbf{Treino} & \textbf{Validação} \\
+\textbf{Channels} & \textbf{Normalization} & \textbf{Training} & \textbf{Validation} \\
 \hline
-1 (eixo Y)  & por janela & 44,1\%  & 24,2\% \\
-1 (eixo Y)  & global     & 61,7\%  & 46,7\% \\
-3 (X, Y, Z) & por janela & 98,1\%  & 51,2\% \\
-3 (X, Y, Z) & global     & 100,0\% & \textbf{70,2\%} \\
+1 (Y axis)  & per window & 44.1\%  & 24.2\% \\
+1 (Y axis)  & global     & 61.7\%  & 46.7\% \\
+3 (X, Y, Z) & per window & 98.1\%  & 51.2\% \\
+3 (X, Y, Z) & global     & 100.0\% & \textbf{70.2\%} \\
 \hline
 \end{tabular}
 \end{table}
 
-Na configuração de um único eixo, a normalização de cada janela pelo seu
-próprio valor máximo está associada a uma redução de 22,5 pontos percentuais
-na acurácia de validação, possivelmente porque elimina informações de
-amplitude dos impactos, que constituem uma das principais pistas para
-identificar a severidade do defeito. A importância dessa informação também
-aparece no fato de que o valor eficaz de um único eixo, considerado
-isoladamente, já permite classificar 32,7\% das 13 classes. Com normalização
-global, utilizar apenas um eixo em vez de três está associado a uma diferença
-de 23,5 pontos percentuais na acurácia de validação. Na comparação entre a
-configuração com três eixos e normalização global (70,2\%) e aquela com um
-eixo e normalização por janela (24,2\%), a diferença total é de 46,0 pontos
-percentuais. Esse contraste não deve ser interpretado como soma independente
-dos efeitos, pois os resultados também dependem da combinação entre número de
-canais e normalização.
+In the single-axis configuration, normalizing each window by its own maximum
+value is associated with a reduction of 22.5 percentage points in validation
+accuracy, possibly because it removes amplitude information about the
+impacts, which is one of the main cues for identifying fault severity. The
+importance of that information also appears in the fact that the root mean
+square of a single axis, taken on its own, already classifies 32.7\% of the
+13 classes. With global normalization, using one axis instead of three is
+associated with a difference of 23.5 percentage points in validation
+accuracy. Comparing the configuration with three axes and global
+normalization (70.2\%) against the one with a single axis and per-window
+normalization (24.2\%), the total difference is 46.0 percentage points. This
+contrast should not be read as an independent sum of the effects, since the
+results also depend on the combination of channel count and normalization.
 
-A comparação mais reveladora ocorre entre a sonda linear e a arquitetura
-profunda. Com a melhor configuração de entrada, a regressão logística alcança
-70,2\% de acurácia, superando os 47,6\% obtidos pela rede de 469.013
-parâmetros com a representação especificada no artigo. Mesmo sem capacidade
-para compensar limitações da entrada, o classificador simples apresenta
-desempenho superior quando recebe uma representação mais informativa.
+The most revealing comparison is between the linear probe and the deep
+architecture. With the best input configuration, the logistic regression
+reaches 70.2\% accuracy, exceeding the 47.6\% obtained by the network with
+469,013 parameters using the representation specified in the article. Even
+without the capacity to compensate for limitations of the input, the simple
+classifier performs better when it receives a more informative
+representation.
 
-Esse resultado sugere que a representação dos dados contribui
-substancialmente para a limitação observada. Entretanto, como a sonda e a
-rede profunda não utilizam a mesma configuração de entrada, a comparação
-isolada não permite descartar efeitos da otimização, da capacidade do modelo
-ou do treinamento. Há também uma relação direta com o critério físico
-discutido na Seção~\ref{sec:janela}: a entrada original, formada por um único
-canal e janelas de 80 amostras, equivalentes a 8~ms, é menor que o intervalo
-médio estimado entre impactos consecutivos da pista externa, o que não
-significa que uma janela não possa conter um transiente individual.
+This indicates that the representation of the data contributes substantially
+to the limitation observed. Since the probe and the deep network do not use
+the same input configuration, however, the comparison on its own does not
+rule out effects of optimization, of model capacity, or of training. There is
+also a direct connection with the physical criterion discussed in
+Section~\ref{sec:janela}: the original input, formed by a single channel and
+windows of 80 samples, equivalent to 8~ms, is shorter than the estimated mean
+interval between consecutive outer race impacts, which does not mean that a
+window cannot contain an individual transient.
 
-\subsection{Os dois protocolos lado a lado}
+\subsection{The two protocols side by side}
 
-A comparação entre os protocolos permite verificar se a ordenação observada
-entre os modelos se mantém em duas tarefas e condições de avaliação
-diferentes; os valores absolutos não são diretamente comparáveis entre
-protocolos. No protocolo do artigo de referência, com 13 classes, janelas de
-80 amostras e divisão aleatória dos dados, a arquitetura profunda alcança
-47,6\% de acurácia, enquanto o SVM treinado sobre 42 atributos atinge 65,4\%.
+Comparing the protocols makes it possible to check whether the ordering
+observed between the models holds across two different tasks and evaluation
+conditions; absolute values are not directly comparable between protocols.
+Under the protocol of the reference article, with 13 classes, windows of 80
+samples, and a random split of the data, the deep architecture reaches 47.6\%
+accuracy, while the SVM trained on 42 features reaches 65.4\%.
 
-No protocolo mais rigoroso, com janelas de 1024 amostras, divisão cronológica
-e validação cruzada em blocos contíguos, a diferença permanece e se amplia. Na
-tarefa de três classes, a arquitetura de referência obtém 70,2\% contra 98,1\%
-do SVM; na de treze classes, 22,4\% contra 98,3\%.
+Under the stricter protocol, with windows of 1024 samples, a chronological
+split, and cross-validation on contiguous blocks, the difference persists and
+widens. On the three-class task, the reference architecture obtains 70.2\%
+against 98.1\% for the SVM; on the thirteen-class task, 22.4\% against
+98.3\%.
 
-Considerados em conjunto, os dois experimentos sustentam a principal
-conclusão deste trabalho: a arquitetura de referência apresenta desempenho
-inferior ao classificador leve em ambos os protocolos. Esse resultado sugere
-que a diferença não depende exclusivamente do protocolo de avaliação, embora
-os dois experimentos envolvam tarefas e configurações distintas. Cabe
-delimitar o alcance dessa conclusão: ela diz respeito à arquitetura
-CWT-DCNN-LSTM, e não ao aprendizado profundo nesta base. Como mostra a
-Seção~\ref{sec:treze}, uma CNN 1D comum é o modelo de maior acurácia no
-recorte de treze classes.
+Taken together, the two experiments support the main conclusion of this work:
+the reference architecture performs worse than the lightweight classifier
+under both protocols. This indicates that the difference does not depend
+exclusively on the evaluation protocol, even though the two experiments
+involve distinct tasks and configurations. The reach of this conclusion
+should be bounded: it concerns the CWT-DCNN-LSTM architecture, not deep
+learning on this dataset. As Section~\ref{sec:treze} shows, a plain 1D CNN is
+the most accurate model on the thirteen-class split.
 
-\subsection{Limitações}
+\subsection{Limitations}
 \label{sec:limitacoes}
 
-Os resultados apresentados estão sujeitos às restrições a seguir, que
-delimitam o alcance das conclusões e orientam a continuidade do trabalho.
+The results presented are subject to the constraints below.
 
-\textbf{Número de dobras e dependência entre elas.} A comparação principal usa
-cinco dobras de validação cruzada em blocos contíguos, o que fornece dispersão,
-mas ainda é um número pequeno para separar modelos próximos. Além disso, as
-dobras compartilham dados de treino entre si, o que viola a independência
-pressuposta pelo teste pareado e o torna anticonservador. Intervalos que
-excluem o zero por margem estreita, como o de $+0,06$ ponto registrado na
-Seção~\ref{sec:treze}, devem ser lidos como indicativos. Uma ordenação
-conclusiva entre os modelos de topo exigiria repetições independentes ou um
-segundo conjunto de dados.
+\textbf{Number of folds and dependence among them.} The main comparison uses
+five cross-validation folds on contiguous blocks, which provides dispersion
+but is still a small number for separating close models. Moreover, the folds
+share training data with one another, which violates the independence assumed
+by the paired test and makes it anti-conservative. Intervals that exclude
+zero by a narrow margin, such as the $+0.06$ point recorded in
+Section~\ref{sec:treze}, should be read as indicative. A conclusive ordering
+among the leading models would require independent repetitions or a second
+dataset.
 
-\textbf{Tamanho do conjunto de teste.} Cada dobra avalia 135 janelas na tarefa
-de três classes e 585 na de treze, totalizando 675 e 2.925 predições. Esse
-volume sustenta com folga a separação entre o grupo dos modelos de topo e a
-arquitetura de referência, mas não uma ordenação interna ao grupo de topo,
-cujas diferenças são de fração de ponto percentual.
+\textbf{Size of the test set.} Each fold evaluates 135 windows on the
+three-class task and 585 on the thirteen-class task, totalling 675 and 2,925
+predictions. That volume comfortably supports the separation between the
+group of leading models and the reference architecture, but not an ordering
+within the leading group, whose differences are fractions of a percentage
+point.
 
-\textbf{Granularidade da tarefa.} A tarefa de três classes do Protocolo B
-satura, com seis modelos indistinguíveis acima de 96\%. O recorte de treze
-classes da Seção~\ref{sec:treze} atenua essa limitação, mas as colunas de custo
-da Tabela~\ref{tab:pareto} foram medidas na configuração de três classes. As
-variantes de treze classes diferem apenas na camada de saída, de modo que a
-ordem de grandeza das comparações de custo se mantém, ainda que os valores
-absolutos não tenham sido medidos nessa configuração.
+\textbf{Granularity of the task.} The three-class task of Protocol B
+saturates, with six indistinguishable models above 96\%. The thirteen-class
+split of Section~\ref{sec:treze} mitigates this limitation, but the cost
+columns of Table~\ref{tab:pareto} were measured in the three-class
+configuration. The thirteen-class variants differ only in the output layer,
+so the order of magnitude of the cost comparisons holds, even though the
+absolute values were not measured in that configuration.
 
-\textbf{Custo de pré-processamento e hardware.} As latências medem apenas a
-inferência do modelo, em máquina de desenvolvimento. A extração dos 42
-atributos e a transformada wavelet da referência ficam de fora, de forma
-simétrica, e nenhuma medição foi feita em hardware embarcado. As afirmações
-sobre viabilidade em borda são, portanto, indicativas e não demonstradas.
+\textbf{Preprocessing cost and hardware.} The latencies measure model
+inference only, on a development machine. The extraction of the 42 features
+and the wavelet transform of the reference are left out, symmetrically, and
+no measurement was made on embedded hardware. Statements about edge
+feasibility are therefore indicative and not demonstrated.
 
-\textbf{Ajuste de hiperparâmetros.} Foram mantidos os valores padrão das
-bibliotecas sempre que o ajuste não era objeto de estudo. Isso evita favorecer
-modelos por esforço desigual de otimização, mas também significa que nenhum
-dos modelos, clássico ou profundo, foi levado ao seu melhor desempenho
-possível.
+\textbf{Hyperparameter tuning.} Library defaults were kept whenever tuning
+was not the object of study. This avoids favouring models through unequal
+optimization effort, but it also means that none of the models, classical or
+deep, was taken to its best possible performance.
 
-\textbf{Uma única bancada.} Todos os dados provêm de um mesmo motor, com um
-exemplar de rolamento por condição. A generalização para outras máquinas,
-outros rolamentos ou outras condições de instalação não é avaliável com esta
-base, e exigiria validação em um segundo conjunto público.
+\textbf{A single test rig.} All the data come from one motor, with a single
+bearing specimen per condition. Generalization to other machines, other
+bearings, or other installation conditions cannot be assessed with this
+dataset, and would require validation on a second public collection.
 
-\textbf{Parâmetros assumidos.} A rotação do eixo, de 1430~rpm, foi inferida a
-partir da alimentação de 50~Hz e do número de polos, por não constar da base.
-O diâmetro das esferas vem de catálogo. A frequência BPFO, e com ela o
-critério de dimensionamento da janela, dependem dessas duas suposições.
+\textbf{Assumed parameters.} The shaft speed of 1430~rpm was inferred from
+the 50~Hz supply and the number of poles, as it is not stated in the dataset.
+The ball diameter comes from a catalogue. The BPFO frequency, and with it the
+window sizing criterion, depend on these two assumptions.
 
 % =====================================================================
-\section{Conclusão}
+\section{Conclusion}
 
-Ao escolher a pesquisa de \cite{ahsan2025} como referência, realizou-se a
-replicação de seu algoritmo. Contudo, identificou-se uma série de lacunas e
-inconsistências, como a divergência entre a descrição textual da rede e seu
-pseudocódigo, além da ausência de dados sobre a dispersão entre execuções, o
-que dificultou a reprodução fiel pretendida pelo autor. Para viabilizar a
-comparação experimental, foram adotados parâmetros complementares que
-preencheram tais lacunas.
+Having chosen the study of \cite{ahsan2025} as our reference, we replicated
+its algorithm. In doing so we identified a number of gaps and
+inconsistencies, such as the divergence between the textual description of
+the network and its pseudocode, as well as the absence of data on the
+dispersion between runs, which hindered the faithful reproduction intended by
+the authors. To make the experimental comparison possible, complementary
+parameters were adopted to fill those gaps.
 
-Durante a pesquisa, observou-se que algoritmos clássicos de \emph{machine
-learning} demonstraram desempenho superior ao modelo profundo de referência
-tanto na acurácia preditiva quanto no custo computacional, com menor ocupação
-de memória e menor latência de inferência. Esse resultado, porém, não se
-estende ao aprendizado profundo em geral. Quando a tarefa exige discriminar
-severidade e carga, a maior acurácia média é obtida por uma CNN 1D comum, e
-não por um classificador clássico, ainda que a diferença entre as duas não
-seja distinguível da dispersão entre dobras. Essa paridade de acurácia vem
-acompanhada de um custo 7,8 vezes maior em armazenamento e 33 vezes maior em
-latência. O que os resultados evidenciam, portanto, é que a
-acurácia satura nesta base e deixa de ser o critério capaz de separar os
-modelos de topo; o custo computacional passa a sê-lo, e nele a vantagem dos
-modelos leves é de ordem de grandeza.
+Over the course of the research, classical machine learning algorithms proved
+superior to the deep reference model both in predictive accuracy and in
+computational cost, with a smaller memory footprint and lower inference
+latency. This result, however, does not extend to deep learning in general.
+When the task requires discriminating severity and load, the highest mean
+accuracy is obtained by a plain 1D CNN rather than by a classical
+classifier, although the difference between the two is not distinguishable
+from the between-fold dispersion. This parity in accuracy comes with a cost
+7.8 times higher in storage and 33 times higher in latency. What the results
+show, therefore, is that accuracy saturates on this dataset and ceases to be
+the criterion capable of separating the leading models; computational cost
+takes that role, and along it the advantage of the lightweight models is one
+of order of magnitude.
 
-Embora arquiteturas de \emph{deep learning} continuem sendo de interesse em
-cenários específicos, este estudo demonstra que modelos mais leves obtiveram
-excelentes resultados. Isso abre um leque de possibilidades para arquiteturas
-descentralizadas em que a inteligência deixa de depender de servidores
-centrais e passa a operar localmente (\emph{Edge AI}), em dispositivos com
-menor poder computacional. Essa abordagem proporciona vantagens expressivas no
-custo de infraestrutura de TI, na densidade do fluxo de dados e na robustez do
-sistema de comunicação. Ao final deste trabalho, embora não se possa
-generalizar que algoritmos clássicos sejam superiores em todas as aplicações,
-fica claro que algoritmos leves podem ser empregados com sucesso em
-diagnósticos de rolamento.
+Although deep learning architectures remain of interest in specific
+scenarios, this study shows that lighter models achieved excellent results.
+That opens a range of possibilities for decentralized architectures in which
+intelligence no longer depends on central servers and comes to operate
+locally (\emph{Edge AI}), on devices with less computing power. Such an
+approach brings considerable advantages in the cost of IT infrastructure, in
+the density of the data stream, and in the robustness of the communication
+system. At the close of this work, although one cannot generalize that
+classical algorithms are superior in every application, it is clear that
+lightweight algorithms can be used successfully in bearing diagnosis.
 
-Outra lacuna abordada neste trabalho foi a definição do tamanho da janela de
-dados de vibração. Observou-se que trabalhos anteriores omitiam o processo de
-escolha desse parâmetro, sugerindo uma seleção arbitrária. Propôs-se,
-portanto, um critério fundamentado nas características cinemáticas do motor e
-na frequência de defeito do rolamento (BPFO). Além disso, a análise de
-sensibilidade mostrou que tanto janelas excessivamente curtas quanto muito
-longas podem comprometer o aprendizado, reforçando a importância de um
-dimensionamento rigoroso para maximizar o desempenho do sistema.
+Another gap addressed in this work was the definition of the vibration data
+window size. Earlier works were found to omit the process of choosing this
+parameter, suggesting an arbitrary selection. We therefore proposed a
+criterion grounded in the kinematic characteristics of the motor and in the
+bearing fault frequency (BPFO). The sensitivity analysis further showed that
+both excessively short and excessively long windows can impair learning,
+which underlines the importance of careful sizing to maximize the performance
+of the system.
+
+% =====================================================================
+\appendices
+\section{Declaration on the use of generative artificial intelligence}
+
+The Claude tool (Anthropic) was used as support in the development of this
+work, including the implementation and structuring of the experimental code,
+the bibliographic survey, and assistance in drafting and revising some
+sections of the article. All implementations were carried out by the authors,
+who also checked the references, verified the results, and performed the
+critical analysis of the data. The abstract, the introduction, and the
+conclusion were written by the authors, who take full responsibility for the
+content and for the conclusions presented.
 
 % =====================================================================
 \bibliographystyle{IEEEtran}
