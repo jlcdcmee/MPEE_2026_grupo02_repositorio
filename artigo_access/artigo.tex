@@ -318,7 +318,7 @@ Para reduzir esse problema, adotamos os seguintes cuidados:
 
 \begin{itemize}
 \item \textbf{Corte cronológico dentro de cada gravação.} Cada gravação é
-dividida em três blocos contíguos, respeitando a ordem temporal original:
+dividida em três blocos consecutivos, respeitando a ordem temporal original:
 70\% para treino, 15\% para validação e 15\% para teste. As janelas são
 extraídas separadamente de cada bloco, sem atravessar as fronteiras entre as
 partições.
@@ -408,8 +408,8 @@ nos critérios apresentados na Seção~\ref{sec:janela}. As métricas de
 desempenho são calculadas sobre o conjunto de teste, e os resultados obtidos
 constituem a base das análises e conclusões deste trabalho.
 
-O Protocolo B distingue três classes --- rolamento saudável, falha na pista
-interna e falha na pista externa --- enquanto o estudo de referência distingue
+O Protocolo B distingue três classes (rolamento saudável, falha na pista
+interna e falha na pista externa), enquanto o estudo de referência distingue
 treze, separando também os seis níveis de severidade. Essa diferença precisa
 ser declarada de forma explícita, porque a tarefa de três classes é mais
 simples e, portanto, mais favorável a qualquer classificador. A escolha
@@ -437,10 +437,7 @@ aos resultados.
 % cabe em uma coluna so do formato do IEEE Access.
 \begin{table*}[!t]
 \centering
-\caption{Desempenho e custo computacional no Protocolo B, tarefa de três
-classes. A acurácia e o F1 macro são a média de cinco dobras de validação
-cruzada em blocos contíguos, seguidas do desvio padrão entre dobras. As
-colunas de custo não dependem da dobra, pois a arquitetura é fixa.}
+\caption{Desempenho e custo computacional no Protocolo B, três classes.}
 \label{tab:pareto}
 \begin{tabular}{lccccc}
 \hline
@@ -461,6 +458,10 @@ Classe majoritária & 33,3 $\pm$ 0,0 & 16,7 $\pm$ 0,0 & 0,5 & --- & 0,03 \\
 \end{tabular}
 \end{table*}
 
+A Tabela~\ref{tab:pareto} reúne acurácia e custo de cada modelo. A acurácia
+e o F1 macro são a média das cinco dobras, seguidas do desvio padrão entre
+elas; as colunas de custo não variam com a dobra, porque a arquitetura é fixa.
+
 Os resultados mostram uma relação inversa à que se poderia esperar entre
 complexidade e desempenho. Entre os modelos treinados, a arquitetura de
 referência apresenta a menor acurácia, desconsiderando apenas o classificador
@@ -470,7 +471,10 @@ atributos, a arquitetura de referência ocupa \textbf{66 vezes mais espaço} em
 disco e leva \textbf{72 vezes mais tempo} para classificar cada janela,
 embora sua acurácia seja 27,9 pontos percentuais inferior. Essa diferença de
 custo é ainda conservadora, pois o tempo informado para a referência não
-inclui a transformada wavelet realizada antes da inferência.
+inclui a transformada wavelet realizada antes da inferência. A
+Figura~\ref{fig:pareto} apresenta esses valores em escala logarítmica, com
+barras verticais de desvio padrão entre dobras: a arquitetura de referência,
+em vermelho, ocupa o canto oposto ao desejável.
 
 Os seis modelos de melhor desempenho ficam entre 96,4\% e 98,8\%. A amplitude
 dessa faixa, de 2,4 pontos percentuais, é da mesma ordem do desvio padrão
@@ -519,11 +523,8 @@ fidelidade da reimplementação.
 \centering
 \figse{resultados/pareto_cv.png}{0.92\textwidth}%
   {gerado pela seção 11.7.2 do notebook}
-\caption{Fronteira de Pareto na tarefa de três classes: acurácia média das
-cinco dobras contra tamanho do modelo (esquerda) e contra latência por janela
-(direita), ambos em escala logarítmica. As barras verticais indicam o desvio
-padrão entre dobras. Quanto mais acima e mais à esquerda, melhor. A
-arquitetura de referência, em vermelho, está no canto oposto ao desejável.}
+\caption{Acurácia contra tamanho do modelo e contra latência por janela,
+três classes. Quanto mais acima e mais à esquerda, melhor.}
 \label{fig:pareto}
 \end{figure*}
 
@@ -545,8 +546,7 @@ condição de carga. É o mesmo recorte empregado por \cite{ahsan2025}.
 
 \begin{table}[ht]
 \centering
-\caption{Validação cruzada em cinco dobras contíguas, recorte de treze
-classes. Acaso em 7,7\%.}
+\caption{Validação cruzada em cinco dobras, recorte de treze classes.}
 \label{tab:vc13}
 \begin{tabular}{lcc}
 \hline
@@ -640,7 +640,8 @@ varredura com nove tamanhos de janela, entre 80 e 4096 amostras. O intervalo
 inclui os quatro tamanhos empregados em trabalhos anteriores com esta base.
 Em todos os pontos mantivemos o protocolo e os modelos fixos, alterando
 somente o comprimento da janela. Os modelos avaliados nesta varredura são o
-Random Forest, o SVM de núcleo RBF e uma CNN 1D reduzida. A escolha de dois
+Random Forest, o SVM de núcleo RBF e uma CNN 1D reduzida, mantida fixa em
+todos os pontos e distinta da CNN 1D compacta da Tabela~\ref{tab:pareto}. A escolha de dois
 classificadores baseados em atributos, e não de um só, atende a duas
 exigências distintas. A primeira é de cobertura: a
 Tabela~\ref{tab:pareto} indica o SVM como o modelo de menor custo entre os de
@@ -665,9 +666,7 @@ com 4096 amostras.
 
 \begin{table}[ht]
 \centering
-\caption{Desempenho dos modelos em função do tamanho da janela. A última
-coluna é uma CNN 1D reduzida, mantida fixa em todos os pontos, e não
-corresponde à CNN 1D compacta da Tabela~\ref{tab:pareto}.}
+\caption{Desempenho dos modelos em função do tamanho da janela.}
 \label{tab:varredura}
 \begin{tabular}{rrrccc}
 \hline
@@ -720,6 +719,12 @@ ao longo de toda a faixa. Nos três tamanhos mais curtos, em que o SVM não
 está saturado, sua acurácia acompanha a do Random Forest e cresce no mesmo
 sentido, de 92,8\% com 80 amostras a 97,6\% com 256.
 
+A Figura~\ref{fig:varredura} traz as curvas do Random Forest e da CNN 1D
+reduzida, sem o SVM, que satura a partir de 512 amostras. Nela estão
+assinaladas as janelas adotadas na literatura, entre as quais a de
+\cite{mu2025}, de 1000 pontos, é indistinguível da nossa nessa escala; a faixa
+cinzenta marca a região em que o conjunto de teste tem cerca de 24 janelas.
+
 Ao observar essa distribuição, nota-se que duas das quatro escolhas da
 literatura correspondem a janelas com aproximadamente 4 a 7 impactos do
 defeito, faixa na qual também se encontra a janela adotada neste trabalho. As
@@ -757,13 +762,8 @@ demonstrar, isoladamente, uma relação causal.
 \begin{figure}[ht]
 \centering
 \figse{resultados/sensibilidade_janela.png}{\linewidth}{envie este arquivo para o projeto}
-\caption{Acurácia em função do tamanho da janela, com o eixo superior
-indicando o número de impactos de pista externa contidos em cada janela. As
-curvas mostram o Random Forest e a CNN 1D reduzida; o SVM, saturado a partir
-de 512 amostras, consta da Tabela~\ref{tab:varredura}. As
-janelas adotadas na literatura estão assinaladas; a de \cite{mu2025}, de 1000
-pontos, é visualmente indistinguível da nossa nesta escala. A faixa cinzenta
-marca a região em que o conjunto de teste tem cerca de 24 janelas.}
+\caption{Acurácia em função do tamanho da janela. O eixo superior indica os
+impactos de pista externa contidos em cada janela.}
 \label{fig:varredura}
 \end{figure}
 
@@ -796,8 +796,7 @@ informativo para distinguir os modelos entre si.
 
 \begin{table}[ht]
 \centering
-\caption{Teste de generalização para carga não vista: treino em duas cargas,
-teste na terceira. Duas classes, acaso em 50\%.}
+\caption{Generalização para carga não vista.}
 \label{tab:cargafora}
 \begin{tabular}{lrccc}
 \hline
@@ -867,10 +866,8 @@ presumida.
 % table*: sete colunas nao cabem em uma coluna do formato do IEEE Access.
 \begin{table*}[!t]
 \centering
-\caption{Protocolo A: replicação de \cite{ahsan2025}, 10.400 janelas por
-carga, média de três sementes. As colunas pior e melhor são as execuções
-extremas, e \emph{degen.} conta as execuções que responderam mais de 90\% das
-janelas com uma única classe ou ficaram abaixo do dobro do acaso.}
+\caption{Protocolo A: replicação de \cite{ahsan2025}, média de três
+sementes.}
 \label{tab:protoA}
 \begin{tabular}{lcccccc}
 \hline
@@ -902,8 +899,11 @@ com o mesmo número de janelas e orçamento de épocas, o desvio foi de apenas
 Esses resultados mostram que a instabilidade depende também dos dados
 utilizados, não sendo uniforme entre as condições de carga. Por isso, fixar
 uma única semente não resolve o problema. Entre as nove execuções realizadas,
-uma apresentou comportamento degenerado, atribuindo praticamente todas as
-janelas a uma mesma classe.
+uma apresentou comportamento degenerado, atribuindo mais de 90\% das janelas a
+uma mesma classe. É o que conta a coluna \emph{degen.} da
+Tabela~\ref{tab:protoA}, somada às execuções que ficaram abaixo do dobro do
+acaso; as colunas \emph{pior} e \emph{melhor} são as execuções extremas, e
+cada carga contribui com 10.400 janelas.
 
 Uma explicação provável está na própria organização da arquitetura descrita
 no artigo. Após o bloco convolucional, a representação é achatada em 320
@@ -937,8 +937,7 @@ estão na Tabela~\ref{tab:sonda}.
 
 \begin{table}[ht]
 \centering
-\caption{Sonda de representação: regressão logística sobre a imagem CWT
-reduzida, 13 classes, carga de 100~W. Apenas a entrada varia.}
+\caption{Sonda de representação: treze classes, carga de 100~W.}
 \label{tab:sonda}
 \begin{tabular}{llcc}
 \hline
