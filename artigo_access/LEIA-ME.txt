@@ -53,11 +53,18 @@ O QUE AINDA FALTA
    Patel. Ou e outra base, com DOI proprio, ou e atribuicao equivocada
    da mesma base ja citada como kumar2022.
 
-5. LEVANTAMENTO DAS CITACOES: o artigo afirma que a classificacao
-   individual das 53 citacoes esta no repositorio. O arquivo
-   levantamento_citacoes.csv (na pasta do projeto) tem 8 das 53 linhas
-   classificadas; as outras 45 precisam ser preenchidas a mao antes de
-   publicar o repositorio.
+5. LEVANTAMENTO DAS CITACOES: resolvido no texto, pendente nos dados.
+   O artigo afirmava que a classificacao individual das 53 citacoes
+   estava no repositorio, o que nao era verdade: levantamento_citacoes.csv
+   tem 8 das 53 linhas classificadas. O paragrafo foi reescrito e agora
+   declara o que o arquivo sustenta - sete trabalhos usam a base, um esta
+   sob assinatura e nao foi confirmado, os demais nao foram classificados
+   individualmente, de modo que sete e um limite inferior.
+   Preencher as outras 45 linhas continua valendo a pena: e o unico item
+   pendente que o professor consegue auditar sozinho, e transformaria o
+   levantamento em contribuicao verificavel. Se forem preenchidas, o
+   paragrafo precisa ser reescrito de novo, com o numero real de
+   trabalhos sob assinatura no lugar de "uma oitava".
 
 
 O QUE FOI CORRIGIDO NESTA VERSAO
