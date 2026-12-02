@@ -1,0 +1,39 @@
+Experimento 1 - Fronteira de Pareto em diagnostico de rolamentos
+====================================================================
+empacotado em      : 2026-11-30 21:21:48
+processador do Keras: GPU 0
+plataforma         : Linux-6.6.159+-x86_64-with-glibc2.39
+python             : 3.13.16
+bibliotecas        : numpy 2.4.6, pandas 2.2.3, sklearn 1.6.1, tensorflow 2.21.0, scipy 1.16.3
+pasta de origem    : /content/resultados
+
+Os modelos do scikit-learn reproduzem os mesmos digitos em qualquer
+processador. Os modelos em Keras nao: a ordem das somas em ponto
+flutuante difere entre CPU e GPU. Ao comparar com numeros de outra
+rodada, confira primeiro a linha do processador acima.
+
+23 arquivos
+--------------------------------------------------------------------
+carga_nao_vista.csv                       296 B  sha256:86782f57cd99
+comparacao_modelos.csv                  1,284 B  sha256:59c7356db914
+comparacao_pareada.csv                  7,821 B  sha256:491185d4e516
+comparacao_protocolos.csv                 242 B  sha256:55512048370d
+confusao_melhor_leve.png               21,376 B  sha256:489bce80e593
+curvas_treinamento.png                142,738 B  sha256:def60c570128
+exemplos_cwt.png                       35,907 B  sha256:1d6b1c07142d
+hiperparametros.csv                       772 B  sha256:b890e7c76ae1
+janela_vs_impactos.png                 62,209 B  sha256:73813d744fff
+pareto.png                             78,401 B  sha256:b5e6b67935c4
+pareto_cv.png                         105,264 B  sha256:b58143d535d3
+pareto_cv_13c.png                     102,217 B  sha256:e832a5976748
+pareto_cv_3c.png                      105,264 B  sha256:b58143d535d3
+protocolo_A.png                        43,908 B  sha256:3a5ca2ef11e6
+protocolo_A_replicacao.csv                594 B  sha256:e922263c7adb
+relatorio_por_classe.txt                  398 B  sha256:829363686238
+resultados.json                         3,630 B  sha256:2423712a9f1e
+sensibilidade_janela.csv                  621 B  sha256:f86714459693
+sensibilidade_janela.png               76,182 B  sha256:1b5fbba6027f
+sonda_representacao.csv                   237 B  sha256:6e420b39952a
+validacao_cruzada.csv                   5,709 B  sha256:473e8dfeaaec
+validacao_cruzada.png                  63,511 B  sha256:ac714025a9be
+validacao_cruzada_resumo.csv            1,760 B  sha256:c59d3ac1fa97

@@ -11,20 +11,20 @@ echo.
 
 rem ---------------------------------------------------------------- Python
 set PY=
-for %%V in (3.12 3.11 3.10) do (
+for %%V in (3.13 3.12 3.11) do (
   if "!PY!"=="" (
     py -%%V -c "import sys" >nul 2>&1
     if !errorlevel! equ 0 set PY=py -%%V
   )
 )
 if "!PY!"=="" (
-  python -c "import sys; raise SystemExit(0 if (3,10) <= sys.version_info < (3,13) else 1)" >nul 2>&1
+  python -c "import sys; raise SystemExit(0 if (3,11) <= sys.version_info < (3,14) else 1)" >nul 2>&1
   if !errorlevel! equ 0 set PY=python
 )
 if "!PY!"=="" (
-  echo [ERRO] Nao encontrei Python 3.10, 3.11 ou 3.12.
+  echo [ERRO] Nao encontrei Python 3.11, 3.12 ou 3.13.
   echo.
-  echo        O TensorFlow 2.15 nao suporta 3.13 ou mais novo.
+  echo        As versoes fixadas em requirements.txt exigem Python 3.11 a 3.13.
   echo        Instale uma dessas versoes em python.org e rode este arquivo de novo.
   echo        Marque "Add python.exe to PATH" durante a instalacao.
   goto :fim

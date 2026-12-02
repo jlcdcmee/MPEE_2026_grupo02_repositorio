@@ -1,0 +1,1 @@
+execucao CPU (Colab sem GPU), 30/11/2026. Secoes 1-11.7.2 completas; Protocolo A e sonda de representacao nao rodaram. A execucao anterior, em GPU, esta em resultados/.

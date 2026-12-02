@@ -1,0 +1,22 @@
+Segunda reexecucao, 30/11/2026, em GPU (Colab, Tesla T4, TensorFlow 2.21.0).
+Execucao completa: todas as 23 saidas do notebook. O MANIFESTO.txt desta
+pasta registra o ambiente e a soma de verificacao de cada arquivo.
+
+Para que serve
+--------------
+1. E a origem das colunas do SVM na Tabela 'tab:varredura' e na
+   'tab:cargafora' do artigo. Essa coluna e identica, digito a digito, a
+   obtida na execucao em CPU (pasta resultados_cpu/), o que confirma que ela
+   nao depende do processador.
+2. E a evidencia do paragrafo de reprodutibilidade da secao de treze classes:
+   diferenca entre a CNN 1D media e o SVM de +0,38 ponto, intervalo de -0,17
+   a +0,93, que contem o zero. O mesmo havia ocorrido na execucao em CPU.
+
+O que NAO e
+-----------
+Nao e a execucao reportada nas tabelas do artigo. Aquela esta em resultados/
+(apenas os arquivos da validacao cruzada sobreviveram). Os modelos em Keras
+dao valores diferentes aqui; os do scikit-learn, nao.
+
+Versionada como registro do ambiente e da reexecucao completa. O mapa
+de cada tabela do artigo ao seu arquivo esta em ../resultados/MAPA_TABELAS.md.

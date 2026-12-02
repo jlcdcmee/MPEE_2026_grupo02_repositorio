@@ -1,0 +1,33 @@
+Execucoes reportadas nas tabelas do artigo.
+
+Esta pasta reune os arquivos de onde saem os numeros publicados. Eles vem
+de execucoes feitas antes da versao final do notebook e foram recuperados
+de copias baixadas na epoca:
+
+  validacao_cruzada*.csv/png  29-30/11/2026  Tabelas 'tab:pareto' (acuracia
+                                             e F1) e 'tab:vc13'
+  comparacao_modelos.csv      07/11/2026     Tabela 'tab:pareto' (tamanho,
+                                             parametros e latencia)
+  sensibilidade_janela.csv    07/11/2026     Tabela 'tab:varredura' (colunas
+                                             Random Forest e CNN)
+  carga_nao_vista.csv         07/11/2026     Tabela 'tab:cargafora' (colunas
+                                             Random Forest e CNN)
+  protocolo_A_replicacao.csv  07/11/2026     Tabela 'tab:protoA'
+  protocolo_A.png             07/11/2026     Figura do Protocolo A
+
+Os arquivos de 07/11 sao anteriores a inclusao do SVM nesses experimentos.
+A coluna do SVM das tabelas 'tab:varredura' e 'tab:cargafora', e a tabela
+'tab:sonda', vem de ../resultados_gpu2/. Os numeros do scikit-learn
+(SVM e Random Forest) sao identicos, digito a digito, em todas as execucoes,
+em CPU e em GPU, o que permite combinar as fontes.
+
+O mapa completo tabela -> arquivo esta em MAPA_TABELAS.md.
+
+NAO SOBRESCREVER. O script artigo_access/figuras_do_artigo.py le
+validacao_cruzada.csv daqui para desenhar a figura da fronteira de Pareto, e
+recusa-se a desenhar se as medias nao coincidirem com as publicadas.
+
+Reexecucoes posteriores, para comparacao, estao em ../resultados_cpu/ (CPU)
+e ../resultados_gpu2/ (GPU, outra maquina). Elas reproduzem os modelos do
+scikit-learn digito a digito, mas nao os modelos em Keras: a ordem das somas
+em ponto flutuante muda entre execucoes e processadores.

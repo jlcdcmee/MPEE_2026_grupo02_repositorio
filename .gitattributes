@@ -1,0 +1,5 @@
+# Resultados guardados byte a byte, para que as somas de verificacao do
+# MANIFESTO.txt continuem valendo em qualquer sistema.
+resultados/** -text
+resultados_cpu/** -text
+resultados_gpu2/** -text

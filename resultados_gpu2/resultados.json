@@ -1,0 +1,152 @@
+{
+ "configuracao": {
+  "janela": 1024,
+  "taxa": 10000,
+  "classes": [
+   "healthy",
+   "inner",
+   "outer"
+  ],
+  "semente": 42,
+  "modo_rapido": false
+ },
+ "frequencias_rolamento": {
+  "BPFO (pista externa)": 72.74,
+  "BPFI (pista interna)": 117.93,
+  "BSF (esfera)": 47.45,
+  "FTF (gaiola)": 9.09
+ },
+ "resultados": [
+  {
+   "modelo": "Classe majoritária",
+   "família": "clássico",
+   "acurácia": 0.3333333333333333,
+   "f1_macro": 0.16666666666666666,
+   "acurácia_balanceada": 0.3333333333333333,
+   "tamanho_kb": 0.4814453125,
+   "parâmetros": NaN,
+   "latência_ms": 0.05477880000247144,
+   "treino_s": 0.0007774829864501953,
+   "obs": ""
+  },
+  {
+   "modelo": "Árvore (profundidade 3)",
+   "família": "clássico",
+   "acurácia": 0.8725490196078431,
+   "f1_macro": 0.8702766160393279,
+   "acurácia_balanceada": 0.8725490196078431,
+   "tamanho_kb": 1.896484375,
+   "parâmetros": NaN,
+   "latência_ms": 0.29704243333223224,
+   "treino_s": 0.021682024002075195,
+   "obs": ""
+  },
+  {
+   "modelo": "KNN (k=5)",
+   "família": "clássico",
+   "acurácia": 1.0,
+   "f1_macro": 1.0,
+   "acurácia_balanceada": 1.0,
+   "tamanho_kb": 166.5703125,
+   "parâmetros": NaN,
+   "latência_ms": 1.008913300002708,
+   "treino_s": 0.00892496109008789,
+   "obs": ""
+  },
+  {
+   "modelo": "SVM (RBF)",
+   "família": "clássico",
+   "acurácia": 1.0,
+   "f1_macro": 1.0,
+   "acurácia_balanceada": 1.0,
+   "tamanho_kb": 74.193359375,
+   "parâmetros": NaN,
+   "latência_ms": 0.5627043999993475,
+   "treino_s": 0.019797801971435547,
+   "obs": ""
+  },
+  {
+   "modelo": "Random Forest (100)",
+   "família": "clássico",
+   "acurácia": 0.9901960784313726,
+   "f1_macro": 0.9901939577474943,
+   "acurácia_balanceada": 0.9901960784313726,
+   "tamanho_kb": 624.1552734375,
+   "parâmetros": 6892,
+   "latência_ms": 32.95204096666566,
+   "treino_s": 0.37154412269592285,
+   "obs": ""
+  },
+  {
+   "modelo": "MLP (64, 32)",
+   "família": "clássico",
+   "acurácia": 1.0,
+   "f1_macro": 1.0,
+   "acurácia_balanceada": 1.0,
+   "tamanho_kb": 88.134765625,
+   "parâmetros": 4832,
+   "latência_ms": 0.47874426666870323,
+   "treino_s": 0.494708776473999,
+   "obs": ""
+  },
+  {
+   "modelo": "CNN 1D compacta",
+   "família": "rede",
+   "acurácia": 0.9705882352941176,
+   "f1_macro": 0.9705308775731312,
+   "acurácia_balanceada": 0.9705882352941176,
+   "tamanho_kb": 94.2822265625,
+   "parâmetros": 3107,
+   "latência_ms": 14.788637466665477,
+   "treino_s": 32.17812418937683,
+   "obs": ""
+  },
+  {
+   "modelo": "CNN 1D média",
+   "família": "rede",
+   "acurácia": 0.9803921568627451,
+   "f1_macro": 0.9803751803751805,
+   "acurácia_balanceada": 0.9803921568627452,
+   "tamanho_kb": 579.55078125,
+   "parâmetros": 44675,
+   "latência_ms": 14.858991999998732,
+   "treino_s": 28.101762533187866,
+   "obs": ""
+  },
+  {
+   "modelo": "CWT-DCNN-LSTM (referência)",
+   "família": "referência",
+   "acurácia": 0.7450980392156863,
+   "f1_macro": 0.7014522120905099,
+   "acurácia_balanceada": 0.7450980392156863,
+   "tamanho_kb": 4907.091796875,
+   "parâmetros": 411435,
+   "latência_ms": 33.99865089999897,
+   "treino_s": 22.931249618530273,
+   "obs": "custo da CWT não incluído na latência"
+  }
+ ],
+ "ambiente": {
+  "python": "3.13.16",
+  "sistema": "Linux 6.6.159+",
+  "processador": "x86_64",
+  "numpy": "2.4.6",
+  "pandas": "2.2.3",
+  "scipy": "1.16.3",
+  "scikit-learn": "1.6.1",
+  "tensorflow": "2.21.0",
+  "gpu": [
+   "/physical_device:GPU:0"
+  ],
+  "semente": 42,
+  "janela": 1024,
+  "taxa_hz": 10000,
+  "classes": [
+   "healthy",
+   "inner",
+   "outer"
+  ],
+  "modo_rapido": false,
+  "tempo_treino_total_s": 84.1
+ }
+}

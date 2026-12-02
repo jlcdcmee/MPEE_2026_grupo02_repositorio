@@ -1,0 +1,3 @@
+protocolo,classes,janela,divisão,métrica,CWT-DCNN-LSTM,modelo leve
+A — replicação do artigo,13,80,embaralhada,validação,0.4658653846153846,0.6536858974358974
+B — avaliação rigorosa,3,1024,cronológica,teste,0.7450980392156863,1.0

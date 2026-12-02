@@ -1,8 +1,11 @@
-# Saidas geradas pelo notebook. A barra inicial ancora na raiz, para nao
-# excluir por engano as figuras do artigo em artigo_access/resultados/.
-/resultados/
-/resultados_cpu/
-/resultados_gpu2/
+# As pastas resultados/, resultados_cpu/ e resultados_gpu2/ sao versionadas:
+# guardam os numeros do artigo (ver resultados/MAPA_TABELAS.md).
+
+# Copias de trabalho do notebook
+Experimento1_Pareto_*.ipynb
+
+# Declaracao de uso de IA: consta no proprio artigo
+DECLARACAO_USO_IA.md
 
 # CSVs originais da base: sao baixados por preparar_dados.py quando preciso
 csv_original/
@@ -27,3 +30,6 @@ artigo/
 # em si e entregue pelo canal proprio, com o nome exigido pela
 # especificacao, e nao por este repositorio.
 apresentacao/
+
+# Copias baixadas dos resultados (duplicam resultados_gpu2/ e resultados_cpu/)
+resultados2/

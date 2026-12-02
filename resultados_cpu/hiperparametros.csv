@@ -1,0 +1,9 @@
+modelo,hiperparâmetros,critério de parada
+Árvore (profundidade 3),max_depth=3,profundidade máxima
+KNN (k=5),"k=5, distância euclidiana, atributos padronizados",não se aplica
+SVM (RBF),"kernel RBF, C=10, gamma='scale'",tolerância padrão do solver
+Random Forest (100),"100 árvores, profundidade livre",nós puros
+"MLP (64, 32)","camadas 64 e 32, Adam, máx. 400 iterações",convergência ou 400 iterações
+CNN 1D compacta,"filtros 8-16-16, núcleo 7, Adam 1e-3, lote 64, dropout 0.3","early stopping, paciência 8 na perda de validação"
+CNN 1D média,"filtros 32-64-64, núcleo 7, Adam 1e-3, lote 64, dropout 0.3","early stopping, paciência 8"
+CWT-DCNN-LSTM,"Conv2D 32-40-40-40-80, densa 256, LSTM 128-64-32, Adam 1e-3, lote 32","early stopping, paciência 8"

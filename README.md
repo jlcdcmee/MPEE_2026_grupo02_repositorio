@@ -1,23 +1,6 @@
-# MPEE_2026 — Diagnóstico de falha de rolamento com restrição de recursos
+# MPEE_2026 — Grupo 02 — Diagnóstico de falha de rolamento com restrição de recursos
 
-> ### ⚠ Pendências de entrega
->
-> 1. **Renomear este repositório.** A especificação exige o nome
->    `MPEE_2026_grupoNN_repositorio`, com o número do grupo no lugar de `NN`.
->    O nome atual é provisório. Em *Settings → General → Repository name*, ou
->    pelo terminal:
->    `gh repo rename MPEE_2026_grupoNN_repositorio`
-> 2. **Convidar o professor** como colaborador, já que o repositório é
->    privado: *Settings → Collaborators → Add people*.
-> 3. **Commit do segundo integrante.** A especificação pede o histórico de
->    commits como evidência de participação dos dois.
-> 4. **`DECLARACAO_USO_IA.md`.** Exigida pela seção 8 da especificação. Está
->    sendo redigida à mão pelos autores e por isso ainda não foi versionada.
->    Acrescentar antes da entrega.
->
-> Remover este bloco quando os quatro itens estiverem resolvidos.
-
-Projeto prático da disciplina Aprendizado Profundo (MPEE_2026).
+Projeto prático da disciplina Aprendizado Profundo (MPEE_2026), grupo 02.
 Autores: Jeniffer Leal Cavalcante de Castro e Wagner dos Santos Farah Junior.
 
 ## O que é
@@ -32,6 +15,9 @@ verificamos quanto dele é necessário.
 No Windows, o arquivo `preparar_e_rodar.bat` faz tudo: localiza o Python, cria o ambiente
 virtual, instala as bibliotecas, confere os dados e abre o notebook. Basta dar dois cliques.
 
+Requer Python 3.11, 3.12 ou 3.13. As versões das bibliotecas estão fixadas em `requirements.txt`,
+iguais às da execução registrada em `resultados_gpu2/resultados.json` (Python 3.13, TensorFlow 2.21.0).
+
 Nos demais sistemas, ou para fazer à mão:
 
 ```bash
@@ -42,6 +28,11 @@ jupyter notebook Experimento1_Pareto.ipynb
 
 Execute as células na ordem. Tempo estimado: 40 a 90 minutos em CPU. Para conferir rapidamente que
 o ambiente funciona, mude `MODO_RAPIDO = False` para `True` na primeira célula.
+
+O notebook grava suas saídas em `resultados/`, por cima dos arquivos que sustentam o artigo. Os números
+do scikit-learn saem iguais; os das redes em Keras variam um pouco a cada execução. Para voltar aos
+arquivos publicados: `git checkout -- resultados/`. O mapa de cada tabela do artigo ao seu arquivo está
+em `resultados/MAPA_TABELAS.md`.
 
 ## Estrutura
 
@@ -54,8 +45,10 @@ o ambiente funciona, mude `MODO_RAPIDO = False` para `True` na primeira célula.
 | `LEIA-ME.md` | Guia detalhado, decisões de projeto e limitações |
 | `CHECKLIST_ESPECIFICACAO.md` | Conferência contra as exigências da disciplina |
 | `CONTRIBUICOES.md` | Declaração de contribuições |
-| `DECLARACAO_USO_IA.md` | Declaração de uso de IA generativa |
-| `resultados/` | Gerado pelo notebook: tabelas, figuras e JSON |
+| `resultados/` | Execuções reportadas no artigo; `MAPA_TABELAS.md` liga cada tabela ao seu arquivo |
+| `resultados_gpu2/` | Reexecução completa em GPU, com ambiente e somas de verificação |
+| `resultados_cpu/` | Reexecução em CPU, para conferir a independência do processador |
+| `artigo_access/` | Fonte LaTeX do artigo e script das figuras |
 
 ## Dados
 

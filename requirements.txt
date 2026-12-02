@@ -1,7 +1,11 @@
-numpy>=1.24
-pandas>=2.0
-scipy>=1.10
-scikit-learn>=1.3
-matplotlib>=3.7
-tensorflow>=2.15
-notebook>=7.0
+# Versoes fixadas a partir do ambiente registrado em
+# resultados_gpu2/resultados.json (Colab, Python 3.13, TensorFlow 2.21.0).
+# Requer Python 3.11, 3.12 ou 3.13 (numpy 2.4 e scipy 1.16 exigem >= 3.11).
+numpy==2.4.6
+pandas==2.2.3
+scipy==1.16.3
+scikit-learn==1.6.1
+tensorflow==2.21.0
+# Nao registradas na execucao; nao afetam os numeros (graficos e interface).
+matplotlib==3.10.7
+notebook==7.4.7
